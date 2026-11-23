@@ -24,6 +24,9 @@ _TRANSLATE = {**dict.fromkeys(_DASH_CODEPOINTS, "-"), **dict.fromkeys(_SLASH_COD
 _DROP_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Cn"})
 _LINE_SEPARATORS = frozenset({"Zl", "Zp"})
 _SPACES = re.compile(r"[ \t]+")
+# PDF text extraction writes "(cid:127)" for a glyph whose font has no mapping, most often a bullet.
+# It is not resume text, and it would show up in the evidence snippet, so it is a separator.
+_GLYPH_PLACEHOLDER = re.compile(r"\(cid:\d{1,5}\)")
 # Control characters that separate words rather than being noise: vertical tab, form feed (a page
 # break) and NEL end a line; the four file/group/record/unit separators act as spaces.
 _LINE_BREAKS = frozenset({"\x0b", "\x0c", chr(0x85)})
@@ -39,7 +42,7 @@ _BOUNDARY = re.compile(rf"(?<=[.!?])[ \n]+|[;\n{_BULLETS}]")
 
 def normalize(text: str) -> str:
     """NFKC-fold, unify dash/slash variants, drop control characters, collapse spaces."""
-    text = unicodedata.normalize("NFKC", text)
+    text = _GLYPH_PLACEHOLDER.sub(" ", unicodedata.normalize("NFKC", text))
     text = text.replace("\r\n", "\n").replace("\r", "\n").translate(_TRANSLATE)
     kept: list[str] = []
     for char in text:

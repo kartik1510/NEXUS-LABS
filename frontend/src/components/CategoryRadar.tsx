@@ -1,6 +1,6 @@
 import { formatWeight } from "@/lib/format";
 
-const SIZE = 260;
+const SIZE = 320; // wide enough that the longest axis label ("Practices", "DevOps") is not clipped
 const CENTRE = SIZE / 2;
 const RADIUS = 92;
 /** How far the axis labels sit from the centre. */
@@ -105,7 +105,7 @@ export function CategoryRadar({ coverage }: { coverage: Record<string, number> }
         <polygon
           data-series
           points={polygonPoints(entries)}
-          className="fill-accent/20 stroke-accent"
+          className="fill-matched/20 stroke-matched"
           strokeWidth={2}
         />
       </svg>

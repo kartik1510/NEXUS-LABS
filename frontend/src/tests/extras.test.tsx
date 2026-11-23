@@ -103,6 +103,26 @@ describe("ResumeTips", () => {
   });
 });
 
+describe("CategoryRadar labels", () => {
+  it("keeps every axis label inside the drawing", () => {
+    const coverage = { language: 100, data: 100, devops: 0, practices: 45.5, web: 100 };
+    const { container } = render(<CategoryRadar coverage={coverage} />);
+    const svg = container.querySelector("svg") as SVGSVGElement;
+    const width = Number(svg.getAttribute("viewBox")?.split(" ")[2]);
+    const charWidth = 6.5; // generous for 11px type
+
+    for (const text of Array.from(svg.querySelectorAll("text"))) {
+      const x = Number(text.getAttribute("x"));
+      const extent = (text.textContent ?? "").length * charWidth;
+      const anchor = text.getAttribute("text-anchor");
+      const left = anchor === "end" ? x - extent : anchor === "middle" ? x - extent / 2 : x;
+      const right = anchor === "end" ? x : anchor === "middle" ? x + extent / 2 : x + extent;
+      expect(left, text.textContent ?? "").toBeGreaterThanOrEqual(0);
+      expect(right, text.textContent ?? "").toBeLessThanOrEqual(width);
+    }
+  });
+});
+
 describe("CategoryRadar", () => {
   const coverage = { language: 100, devops: 44.444444, practices: 77.272727 };
 

@@ -115,3 +115,16 @@ def test_a_line_break_inside_a_sentence_is_not_a_boundary() -> None:
 )
 def test_other_line_breaks_stay_boundaries(text: str) -> None:
     assert len(sentence_spans(text)) >= 2
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("(cid:127) Built REST APIs", " Built REST APIs"),  # a bullet the PDF font could not map
+        ("Python(cid:9)SQL", "Python SQL"),
+        ("no placeholders here", "no placeholders here"),
+        ("(cid:abc) is not a placeholder", "(cid:abc) is not a placeholder"),
+    ],
+)
+def test_pdf_glyph_placeholders_are_removed_from_the_text(raw: str, expected: str) -> None:
+    assert normalize(raw) == expected
