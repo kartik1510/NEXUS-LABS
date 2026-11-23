@@ -50,7 +50,12 @@ def auth_status(auth: AuthDep) -> AuthStatusOut:
     "/register",
     response_model=SessionOut,
     status_code=201,
-    responses={404: {"model": ErrorOut}, 409: {"model": ErrorOut}, 422: {"model": ErrorOut}},
+    responses={
+        404: {"model": ErrorOut},
+        409: {"model": ErrorOut},
+        422: {"model": ErrorOut},
+        429: {"model": ErrorOut},
+    },
 )
 def register(credentials: CredentialsIn, auth: AuthDep) -> SessionOut:
     """Make an account and sign it in."""
@@ -63,7 +68,12 @@ def register(credentials: CredentialsIn, auth: AuthDep) -> SessionOut:
 @router.post(
     "/login",
     response_model=SessionOut,
-    responses={401: {"model": ErrorOut}, 404: {"model": ErrorOut}, 422: {"model": ErrorOut}},
+    responses={
+        401: {"model": ErrorOut},
+        404: {"model": ErrorOut},
+        422: {"model": ErrorOut},
+        429: {"model": ErrorOut},
+    },
 )
 def login(credentials: CredentialsIn, auth: AuthDep) -> SessionOut:
     """Sign in."""

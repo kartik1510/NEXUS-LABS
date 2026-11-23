@@ -32,7 +32,13 @@ from app.ml.resources import recommend
 from app.ml.roadmap import build_roadmap
 from app.ml.tips import resume_tips
 from app.ml.whatif import UnknownSkill, what_if
-from app.parsing.resume import PARSER_VERSION, ParseError, parse_resume
+from app.parsing.resume import (
+    MAX_TEXT_CHARS,
+    PARSER_VERSION,
+    ParsedResume,
+    ParseError,
+    parse_resume,
+)
 from app.schemas.analysis import (
     AnalysisCreatedOut,
     AnalysisOut,
@@ -74,6 +80,15 @@ class UnavailableTier:
 
 def utcnow() -> datetime:
     return datetime.now(UTC)
+
+
+def _analysable_text(raw: str) -> str:
+    """The normalised resume text, cut at ``MAX_TEXT_CHARS``.
+
+    The parser already caps what it returns, but normalising can grow text (one ligature folds to
+    eighteen characters), so the cap is applied again to what the matcher actually reads.
+    """
+    return normalize(raw)[:MAX_TEXT_CHARS]
 
 
 def _utf16_index(text: str, index: int) -> int:
@@ -211,7 +226,11 @@ class AnalysisService:
         now: Callable[[], datetime] = utcnow,
         semantic: SemanticMatcher | None = None,
         auth: AuthService | None = None,
+        parser: Callable[[bytes], ParsedResume] = parse_resume,
     ) -> None:
+        # ``parser`` is what reads an uploaded file. create_app passes the sandboxed one; the
+        # default parses in-process, which is only for tests and scripts with trusted files.
+        self._parse = parser
         self._catalog = catalog
         self._matcher = matcher
         self._session_factory = session_factory
@@ -257,11 +276,11 @@ class AnalysisService:
         else:
             job = self._job_from_text(job_text or "")
         try:
-            parsed = parse_resume(data)
+            parsed = self._parse(data)
         except ParseError as exc:
             raise AppError(exc.code) from None  # drop the cause: library messages may quote bytes
 
-        text = normalize(parsed.text)
+        text = _analysable_text(parsed.text)
         hits = self._matcher.extract(text)
         results = classify(job, hits)
         if self._semantic is not None:
@@ -365,10 +384,10 @@ class AnalysisService:
         A preview, not a result: nothing is stored and no analysis id comes back.
         """
         try:
-            parsed = parse_resume(data)
+            parsed = self._parse(data)
         except ParseError as exc:
             raise AppError(exc.code) from None  # drop the cause: library messages may quote bytes
-        hits = self._matcher.extract(normalize(parsed.text))
+        hits = self._matcher.extract(_analysable_text(parsed.text))
         rows = [
             RoleRankOut(
                 job_id=job.id,

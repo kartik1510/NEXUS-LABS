@@ -177,3 +177,34 @@ def test_asking_for_an_expired_result_deletes_it(
     assert first.json()["code"] == "expired"
     assert remaining == 0, "the expired row and its evidence snippets must be gone"
     assert second.status_code == 404
+
+
+# --- the text cap applies to what is analysed, not to what was uploaded -----------------------
+
+LIGATURE = chr(0xFDFA)  # normalisation turns this one character into eighteen
+
+
+def python_status(body: dict) -> str:  # type: ignore[type-arg]
+    return next(s for s in body["skills"] if s["skill_id"] == "python")["status"]
+
+
+def test_text_that_normalising_grew_past_the_cap_is_not_analysed(client: TestClient) -> None:
+    body = post_docx(client, [LIGATURE * 30_000, "Python"]).json()  # 540,000 characters once folded
+
+    assert python_status(body) == "potentially_missing"
+
+
+def test_the_same_resume_without_the_blow_up_is_analysed(client: TestClient) -> None:
+    body = post_docx(client, [LIGATURE * 1_000, "Python"]).json()
+
+    assert python_status(body) == "matched"
+
+
+def test_ranking_roles_applies_the_same_cap(client: TestClient) -> None:
+    response = client.post(
+        f"{API}/analyses/rank-roles",
+        files={"resume": ("r.docx", make_docx([LIGATURE * 30_000, "Python"]), DOCX_TYPE)},
+    )
+
+    assert response.status_code == 200
+    assert {row["score"] for row in response.json()} == {0.0}

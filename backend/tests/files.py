@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import textwrap
 import zipfile
+import zlib
 from collections.abc import Sequence
 
 from docx import Document
@@ -107,3 +108,32 @@ def make_docx_xml(body: str, *, doctype: str = "") -> bytes:
 def w_p(text: str) -> str:
     """One WordprocessingML paragraph holding one run of ``text``."""
     return f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>"
+
+
+def make_pdf_inflate_bomb(inflated_mb: int) -> bytes:
+    """A small PDF whose one page content stream inflates to ``inflated_mb`` MB of spaces.
+
+    The stream is compressed block by block, so building the file never holds more than a block
+    of the inflated data: only a parser that inflates the whole stream pays the memory.
+    """
+    compressor = zlib.compressobj(6)
+    block = b" " * (1024 * 1024)
+    parts = [compressor.compress(block) for _ in range(inflated_mb)]
+    parts.append(compressor.flush())
+    stream = b"".join(parts)
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R >>",
+        b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(stream) + stream + b"\nendstream",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 5\n0000000000 65535 f \n"
+    out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    out += b"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF" % xref
+    return bytes(out)

@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import AppError
 from app.db.models import SessionRow, UserRow
+from app.services.throttle import AttemptLimiter
 
 HASH_SCHEME = "pbkdf2_sha256"  # the name of a scheme, not a secret
 SALT_BYTES = 16
@@ -34,6 +35,12 @@ MIN_PASSWORD_CHARS = 8
 MAX_USERNAME_CHARS = 64
 MIN_USERNAME_CHARS = 3
 _USERNAME = re.compile(r"^[A-Za-z0-9._-]+$")
+
+# Guessing limits (see app/services/throttle.py for what they do and do not promise).
+MAX_FAILED_LOGINS = 5  # wrong passwords per name before further attempts are refused
+LOGIN_WINDOW = timedelta(minutes=15)
+MAX_REGISTRATIONS = 20  # new accounts, across everyone, per window
+REGISTER_WINDOW = timedelta(minutes=1)
 
 
 @dataclass(frozen=True)
@@ -123,9 +130,18 @@ class AuthService:
         self._password_iterations = password_iterations
         self._session_ttl_hours = session_ttl_hours
         self._now = now
+        self._logins = AttemptLimiter(limit=MAX_FAILED_LOGINS, window=LOGIN_WINDOW, now=now)
+        self._registrations = AttemptLimiter(
+            limit=MAX_REGISTRATIONS, window=REGISTER_WINDOW, now=now
+        )
+        # A hash nobody can match, checked when the name is unknown, so that an unknown name costs
+        # the same time as a wrong password and the response time does not reveal which exist.
+        self._decoy_hash = hash_password(secrets.token_urlsafe(16), password_iterations)
 
     def register(self, username: str, password: str) -> tuple[UserRecord, str]:
         """Make an account and sign it in."""
+        self._registrations.check("register")
+        self._registrations.record("register")
         name = validate_username(username)
         validate_password(password)
         now = self._now()
@@ -154,11 +170,16 @@ class AuthService:
         cannot be used to find out which usernames exist.
         """
         name = username.strip().lower()
+        self._logins.check(name)  # before any hashing, so a refused attempt costs almost nothing
         with self._session_factory() as db:
             row = db.execute(select(UserRow).where(UserRow.username == name)).scalar_one_or_none()
-            if row is None or not verify_password(password, row.password_hash):
+            stored = row.password_hash if row is not None else self._decoy_hash
+            matches = verify_password(password, stored)
+            if row is None or not matches:
+                self._logins.record(name)
                 raise AppError("unauthorized", "That username or password is not right.")
             user = UserRecord(id=row.id, username=row.username, created_at=row.created_at)
+        self._logins.clear(name)
         return user, self._start_session(user.id)
 
     def logout(self, token: str) -> bool:

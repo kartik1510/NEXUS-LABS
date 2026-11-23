@@ -153,3 +153,12 @@ def test_every_ci_action_is_pinned_to_a_full_commit_sha() -> None:
     assert uses
     unpinned = [u for u in uses if not re.search(r"@[0-9a-f]{40}$", u)]
     assert not unpinned, unpinned
+
+
+def test_the_uv_image_is_pinned_to_one_exact_version() -> None:
+    # A floating tag such as `uv:0.5` lets two builds of the same commit use different tools.
+    text = (ROOT / "backend/Dockerfile").read_text(encoding="utf-8")
+    tags = re.findall(r"astral-sh/uv:(\S+)", text)
+
+    assert tags, "the Dockerfile no longer copies uv from its image"
+    assert all(re.fullmatch(r"\d+\.\d+\.\d+", tag) for tag in tags), tags

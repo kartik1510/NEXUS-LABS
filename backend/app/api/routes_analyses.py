@@ -77,10 +77,12 @@ def list_analyses(service: ServiceDep, user: UserDep) -> list[AnalysisSummaryOut
 async def rank_roles(
     resume: Annotated[UploadFile, File()],
     service: ServiceDep,
+    user: UserDep,  # unused, but resolving it makes this route need a session when accounts are on
 ) -> list[RoleRankOut]:
     """How well each curated role fits this resume, best first.
 
-    A preview: the resume is read once and nothing is stored.
+    A preview: the resume is read once and nothing is stored. It reads an uploaded resume like
+    analysing one does, so with accounts on it needs the same session.
     """
     data = await resume.read(MAX_BYTES + 1)
     return await run_in_threadpool(service.rank_roles, data)

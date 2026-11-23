@@ -50,15 +50,28 @@ class ParsedResume:
     kind: Literal["pdf", "docx"]
 
 
-def parse_resume(data: bytes) -> ParsedResume:
-    """Extract text from a PDF or DOCX given as raw bytes, or raise :class:`ParseError`."""
+def detect_kind(data: bytes) -> Literal["pdf", "docx"]:
+    """What the bytes claim to be, judged only by size and magic number (never by a name).
+
+    Cheap and safe to run in the API process: it looks at the first few bytes and nothing else.
+    """
     if len(data) > MAX_BYTES:
         raise ParseError("file_too_large")
     if data.startswith(_PDF_MAGIC):
-        return _parse_pdf(data)
+        return "pdf"
     if data.startswith(_ZIP_MAGIC):
-        return _parse_docx(data)
+        return "docx"
     raise ParseError("unsupported_format")
+
+
+def parse_resume(data: bytes) -> ParsedResume:
+    """Extract text from a PDF or DOCX given as raw bytes, or raise :class:`ParseError`.
+
+    Parses in this process. The API calls it through :class:`app.parsing.sandbox.ParserSandbox`,
+    which runs it in a worker with a memory limit and a deadline.
+    """
+    kind = detect_kind(data)
+    return _parse_pdf(data) if kind == "pdf" else _parse_docx(data)
 
 
 def _parse_pdf(data: bytes) -> ParsedResume:

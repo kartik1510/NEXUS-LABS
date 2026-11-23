@@ -15,6 +15,7 @@ import pytest
 from app.ml.catalog import Skill
 from app.ml.semantic import (
     MAX_CHUNK_TOKENS,
+    MAX_CHUNKS,
     ModelUnavailable,
     SentenceTransformerEncoder,
     chunk_resume,
@@ -330,3 +331,22 @@ def test_encoding_nothing_needs_no_model(tmp_path: Path) -> None:
     encoder = SentenceTransformerEncoder(str(tmp_path / "no-such-model"), local_files_only=True)
 
     assert encoder.encode([]).shape[0] == 0
+
+
+def test_only_the_first_chunks_of_a_very_long_resume_are_encoded() -> None:
+    text = ". ".join(f"Sentence number {i} about nothing much" for i in range(MAX_CHUNKS + 300))
+    encoder = StubEncoder()
+
+    find_uncertain(text, ["docker"], vectors(), encoder, 0.5)
+
+    assert len(chunk_resume(text)) > MAX_CHUNKS  # the premise: there really are more
+    assert len(encoder.calls[0]) == MAX_CHUNKS
+
+
+def test_a_resume_with_fewer_chunks_than_the_limit_is_encoded_whole() -> None:
+    text = ". ".join(f"Sentence number {i} about nothing much" for i in range(20))
+    encoder = StubEncoder()
+
+    find_uncertain(text, ["docker"], vectors(), encoder, 0.5)
+
+    assert len(encoder.calls[0]) == len(chunk_resume(text))

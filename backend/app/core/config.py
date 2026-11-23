@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     semantic_threshold: float = Field(default=0.72, ge=0.0, le=1.0)
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     log_level: str = "INFO"
+    # The parser worker that reads uploaded files (see app/parsing/sandbox.py): the memory its
+    # address space may use, and how long one file may take before the worker is killed.
+    parser_memory_limit_mb: int = Field(default=1024, ge=128)
+    parser_timeout_seconds: float = Field(default=30.0, gt=0)
     # Comma-separated browser origins allowed to call the API (no wildcard; see threat model).
     cors_origins: str = "http://127.0.0.1:3000,http://localhost:3000"
     # Accounts (Phase D). Off by default: with this false the app behaves exactly as it did

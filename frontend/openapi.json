@@ -1014,7 +1014,7 @@
     },
     "/api/v1/analyses/rank-roles": {
       "post": {
-        "description": "How well each curated role fits this resume, best first.\n\nA preview: the resume is read once and nothing is stored.",
+        "description": "How well each curated role fits this resume, best first.\n\nA preview: the resume is read once and nothing is stored. It reads an uploaded resume like\nanalysing one does, so with accounts on it needs the same session.",
         "operationId": "rank_roles_api_v1_analyses_rank_roles_post",
         "requestBody": {
           "content": {
@@ -1407,6 +1407,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "summary": "Login",
@@ -1536,6 +1546,16 @@
               }
             },
             "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "summary": "Register",

@@ -58,5 +58,6 @@ export function signInMessage(failure: unknown): string {
   if (code === "unauthorized") return "That username or password is not right.";
   if (code === "conflict") return "That username is already taken.";
   if (code === "invalid_request") return "Please check the username and the password.";
+  if (code === "too_many_attempts") return "Too many attempts. Wait a few minutes and try again.";
   return "We could not sign you in. Please try again.";
 }

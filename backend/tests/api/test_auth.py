@@ -6,36 +6,12 @@ other API tests, and one test here pins that the old behaviour is unchanged.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from pathlib import Path
-
-import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings
-from app.main import create_app
 from tests.api.helpers import API, BACKEND_RESUME, post_analysis
 from tests.files import make_pdf
 
 PASSWORD = "correct horse battery"
-
-
-@pytest.fixture
-def auth_settings(data_dir: Path) -> Settings:
-    return Settings(
-        _env_file=None,
-        database_url="sqlite://",
-        data_dir=data_dir,
-        enable_auth=True,
-        password_iterations=1_000,  # the real default is far higher; the tests only need speed
-    )
-
-
-@pytest.fixture
-def auth_client(auth_settings: Settings) -> Iterator[TestClient]:
-    app = create_app(auth_settings)
-    with TestClient(app, raise_server_exceptions=False) as client:
-        yield client
 
 
 def register(client: TestClient, username: str = "jane") -> str:

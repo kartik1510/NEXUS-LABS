@@ -16,6 +16,7 @@ export const ERROR_CODES = [
   "unauthorized",
   "forbidden",
   "conflict",
+  "too_many_attempts",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -42,6 +43,7 @@ const MESSAGES: Record<ClientErrorCode, string> = {
   unauthorized: "Please sign in to do that.",
   forbidden: "You are not allowed to do that.",
   conflict: "That name is already taken.",
+  too_many_attempts: "Too many attempts. Wait a few minutes and try again.",
   network_error: "We could not reach the server. Check that the API is running, then try again.",
 };
 

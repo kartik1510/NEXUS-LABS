@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import type { Analysis } from "@/lib/api";
+import { clampPercent } from "@/lib/format";
 
 /** Collapsible: shows the published formula filled in with this result's own numbers. */
 export function FormulaPanel({ analysis }: { analysis: Analysis }) {
@@ -31,6 +32,7 @@ export function FormulaPanel({ analysis }: { analysis: Analysis }) {
         </p>
         <p className="m-0 mt-2">
           For this result: 100 × {earned.toFixed(2)} ÷ {total.toFixed(2)} = {result}
+          {Number.isInteger(result) ? null : `, shown as ${clampPercent(result)}%`}
         </p>
         <p className="m-0 mt-2">
           Each skill counts once, at the weight this role gives it. A skill is matched when its name or a known alias

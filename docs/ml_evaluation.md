@@ -23,7 +23,10 @@ required skills.
 
 ## Data and procedure
 
-* 30 synthetic resumes across six roles (`data/eval/fixtures`, labels in `labels.json`).
+* 30 synthetic resumes across six roles (`data/eval/fixtures`, labels in `labels.json`). The
+  fixtures are plain text and go straight to the matcher: they bypass the PDF/DOCX parser, so
+  this evaluation measures keyword matching and the semantic tier, not text extraction from real
+  files (which has its own tests).
   About a third describe skills without using their keywords, or are known keyword failures.
 * **Dev split (20 cases)** is used to choose the threshold. **Test split (10 cases)** was scored
   once, after the threshold was fixed. The test split is held out procedurally: it was never used
@@ -91,6 +94,13 @@ way by a smaller margin (0.889 to 0.909). A fair summary is: promising, small, a
 distinguishable from no effect. More independently labelled resumes are needed to say more.
 
 ### Latency (one full analysis: parse, match, store; 50 runs, model already loaded)
+
+The input is one synthetic six-line, one-page PDF, so these numbers say nothing about a real
+40-page resume: parsing time grows with the file. They were measured with the parser running in
+the API process. Uploads are now parsed in a separate worker process (see the threat model); a
+re-measurement of keyword mode through the worker gave a steady-state median of 7.3 ms against
+7.4 ms in-process, so the worker costs nothing measurable per file, but the first upload after
+startup waits about half a second for the worker to start.
 
 Measured on an Intel Core i5-12500H (16 logical cores), Linux, Python 3.11.17, CPU-only PyTorch.
 

@@ -19,7 +19,7 @@ install:
 	cd frontend && npm ci
 
 test:
-	cd $(BACKEND) && uv run pytest
+	cd $(BACKEND) && uv run pytest --cov=app --cov-report=term
 
 lint:
 	cd $(BACKEND) && uv run ruff check . && uv run ruff format --check . && uv run mypy

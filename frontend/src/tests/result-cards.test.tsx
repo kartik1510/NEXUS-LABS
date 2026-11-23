@@ -228,4 +228,29 @@ describe("FormulaPanel", () => {
     expect(body).toHaveTextContent("0.50"); // total weight of the skills in the fixture
     expect(body).toHaveTextContent("80");
   });
+
+  it("says so when the gauge rounds the number it shows", async () => {
+    const user = userEvent.setup();
+    const [first, second] = sampleAnalysis.skills;
+    const analysis = {
+      ...sampleAnalysis,
+      skills: [
+        { ...first, weight: 0.3, status: "matched" as const },
+        { ...second, weight: 0.4, status: "potentially_missing" as const, evidence: null },
+      ],
+    };
+    render(<FormulaPanel analysis={analysis} />);
+    await user.click(screen.getByRole("button", { name: /how is coverage calculated/i }));
+
+    // 100 x 0.30 / 0.70 = 42.857..., which the gauge shows as 43%.
+    expect(screen.getByTestId("formula-body")).toHaveTextContent("= 42.9, shown as 43%");
+  });
+
+  it("adds no rounding note when the number is whole", async () => {
+    const user = userEvent.setup();
+    render(<FormulaPanel analysis={sampleAnalysis} />);
+    await user.click(screen.getByRole("button", { name: /how is coverage calculated/i }));
+
+    expect(screen.getByTestId("formula-body")).not.toHaveTextContent("shown as");
+  });
 });

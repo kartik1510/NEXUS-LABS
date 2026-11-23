@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { authStatus, login, logout, me, register } from "@/lib/auth";
+import { authStatus, login, logout, me, register, signInMessage } from "@/lib/auth";
 import { clearToken, getToken, setToken } from "@/lib/token";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -75,5 +75,18 @@ describe("the auth client", () => {
 
     await expect(login(credentials)).rejects.toThrow();
     expect(getToken()).toBeNull();
+  });
+});
+
+describe("signInMessage", () => {
+  it("tells the person to wait after too many attempts, in plain words", () => {
+    const message = signInMessage({ code: "too_many_attempts" });
+
+    expect(message).toContain("Wait a few minutes");
+    expect(message).not.toMatch(/too_many|429/);
+  });
+
+  it("still says the username or password is wrong for a plain refusal", () => {
+    expect(signInMessage({ code: "unauthorized" })).toBe("That username or password is not right.");
   });
 });

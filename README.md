@@ -21,8 +21,8 @@ make web            # terminal 2: web app on http://127.0.0.1:3000
 If port 3000 or 8000 is taken, pick others (and allow the web origin in the API):
 
 ```bash
-API_PORT=8001 make api
-WEB_PORT=3100 CORS_ORIGINS=http://127.0.0.1:3100 make web   # then set NEXT_PUBLIC_API_BASE to match
+API_PORT=8001 CORS_ORIGINS=http://127.0.0.1:3100 make api    # CORS_ORIGINS is read by the API
+NEXT_PUBLIC_API_BASE=http://127.0.0.1:8001/api/v1 WEB_PORT=3100 make web
 ```
 
 ### With Docker
@@ -125,10 +125,10 @@ following [`docs/superpowers/plans/2026-11-23-skillbridge-ai.md`](docs/superpowe
 | B: pasted job descriptions, reload by link, delete, 6 roles, 175 skills, 85 verified resources, 30 labelled cases | Built and verified |
 | B extras (what-if, best-fit roles, roadmap, resume tips, category chart) | Built and verified |
 | C: semantic "uncertain" tier (`MATCHER_MODE=hybrid`) and keyword-versus-hybrid evaluation | Built and evaluated; result is promising but not statistically distinguishable on 10 test cases |
-| D: PDF export, accounts with per-user history (`ENABLE_AUTH=true`) | Built and verified; both off by default |
+| D: PDF export, accounts with per-user history (`ENABLE_AUTH=true`) | Built and verified; accounts are off by default (`ENABLE_AUTH=true` turns them on), the PDF download is always available |
 | D: usability study, mentor cohort view, report, slides, demo | Not started: these need people, not code |
 
-What has been verified here: backend tests (96% coverage), frontend tests, a real-browser end-to-end
+What has been verified here: backend tests (94% line and branch coverage; the parser worker's own code runs in a child process that coverage does not follow), frontend tests, a real-browser end-to-end
 suite (including WCAG 2.2 AA scans) against the production build, strict type-checking, Bandit,
 pip-audit and Semgrep (all clean), and the Docker Compose stack run end to end against PostgreSQL
 16. What has **not** been run here: the usability study and the demo, which need people. Known

@@ -23,6 +23,12 @@ export function DeleteResult({ analysisId, onDeleted }: Props) {
       await deleteAnalysis(analysisId);
       onDeleted();
     } catch (failure) {
+      if (failure instanceof ApiRequestError && failure.code === "not_found") {
+        // Already gone (deleted in another tab, expired, or an earlier click whose answer was
+        // lost). The person wanted it removed and it is, so this is success, not an error.
+        onDeleted();
+        return;
+      }
       setProblem(failure instanceof ApiRequestError ? failure.code : "internal_error");
       setStep("confirm");
     }

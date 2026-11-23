@@ -25,6 +25,7 @@ describe("friendlyMessage", () => {
         "no_text_layer",
         "not_found",
         "not_ready",
+        "too_many_attempts",
         "too_many_pages",
         "unauthorized",
         "unknown_job",

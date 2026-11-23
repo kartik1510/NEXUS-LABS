@@ -40,7 +40,8 @@ export interface paths {
          * Rank Roles
          * @description How well each curated role fits this resume, best first.
          *
-         *     A preview: the resume is read once and nothing is stored.
+         *     A preview: the resume is read once and nothing is stored. It reads an uploaded resume like
+         *     analysing one does, so with accounts on it needs the same session.
          */
         post: operations["rank_roles_api_v1_analyses_rank_roles_post"];
         delete?: never;
@@ -1113,6 +1114,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     logout_api_v1_auth_logout_post: {
@@ -1222,6 +1232,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

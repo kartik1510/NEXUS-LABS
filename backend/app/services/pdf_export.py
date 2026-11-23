@@ -214,6 +214,20 @@ def _flowables(analysis: AnalysisOut) -> list[object]:
             )
         )
 
+    if any(
+        skill.evidence is not None and not _drawable(skill.evidence.snippet)
+        for skill in analysis.skills
+    ):
+        story.append(Spacer(1, 6))
+        story.append(
+            Paragraph(
+                "Some characters in the resume sentences above are in a script this PDF cannot "
+                "draw, so they appear as &ldquo;?&rdquo;. They could not be shown here; the "
+                "result in the app shows them as written.",
+                styles["note"],
+            )
+        )
+
     story.append(Spacer(1, 12))
     story.append(HRFlowable(width="100%", color=RULE, spaceAfter=6))
     story.append(
@@ -249,6 +263,19 @@ def _skill_items(skills: Iterable[SkillResultOut], styles: dict[str, ParagraphSt
     return ListFlowable(items, bulletType="bullet", leftIndent=12)
 
 
+def _drawable(text: str) -> bool:
+    """Whether the built-in PDF fonts (Windows Latin-1) can draw every character of ``text``."""
+    try:
+        text.encode("cp1252")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def _escape(text: str) -> str:
-    """Resume snippets are user text: they must not be read as markup."""
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", " ")
+    """Resume snippets are user text: they must not be read as markup, and characters the font
+    cannot draw become ``?`` (the font would otherwise print unrelated filler glyphs for them)."""
+    drawable = "".join(char if _drawable(char) else "?" for char in text)
+    return (
+        drawable.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", " ")
+    )

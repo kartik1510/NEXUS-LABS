@@ -30,6 +30,8 @@ TRANSPORT_STATUS: Final[dict[str, int]] = {
     "unauthorized": 401,
     "forbidden": 403,
     "conflict": 409,
+    # Too many sign-in or registration attempts in a short time.
+    "too_many_attempts": 429,
 }
 
 DEFAULT_MESSAGES: Final[dict[str, str]] = {
@@ -51,6 +53,7 @@ _TRANSPORT_MESSAGES: Final[dict[str, str]] = {
     "unauthorized": "Please sign in to do that.",
     "forbidden": "You are not allowed to do that.",
     "conflict": "That name is already taken.",
+    "too_many_attempts": "Too many attempts. Wait a few minutes and try again.",
 }
 
 

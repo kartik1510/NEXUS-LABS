@@ -28,7 +28,8 @@ from app.db.repositories import AnalysisRepository, seed_catalog
 from app.db.session import ensure_schema, make_engine, make_session_factory
 from app.ml.catalog import Catalog, CatalogError, load_catalog
 from app.ml.extractor import SkillMatcher
-from app.parsing.resume import MAX_BYTES
+from app.parsing.resume import MAX_BYTES, ParsedResume
+from app.parsing.sandbox import shared_sandbox
 from app.services.analysis_service import (
     AnalysisService,
     SemanticMatcher,
@@ -101,6 +102,7 @@ def create_app(
     engine: Engine | None = None,
     now: Callable[[], datetime] = utcnow,
     semantic: SemanticMatcher | None = None,
+    parser: Callable[[bytes], ParsedResume] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
@@ -150,6 +152,12 @@ def create_app(
             now,
             tier,
             auth,
+            # Uploaded files are untrusted: parse them in a worker with a memory limit and a
+            # deadline (see app/parsing/sandbox.py). The worker starts when the first file needs it.
+            parser
+            or shared_sandbox(
+                settings.parser_memory_limit_mb, settings.parser_timeout_seconds
+            ).parse,
         )
 
     app.state.settings = settings
@@ -172,7 +180,8 @@ def create_app(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Content-Type"],
+        # Authorization carries the session token once someone signs in (Accounts, ENABLE_AUTH).
+        allow_headers=["Content-Type", "Authorization"],
         allow_credentials=False,
     )
 

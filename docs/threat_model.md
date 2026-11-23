@@ -34,6 +34,9 @@ bytes) · API to database · API to the Python packages it imports.
 | --- | --- | --- |
 | Oversized upload exhausts disk or memory | ASGI body limit (10 MB + 1 MiB) enforced while streaming, then a 10 MB file limit in the parser | `test_oversized_*`, `test_file_over_10_mb_*` |
 | Zip bomb inside a DOCX | Declared uncompressed sizes summed and capped at 20 MB before opening; entry count capped at 2,000 | `test_zip_bomb_*` |
+| PDF or DOCX that inflates to gigabytes when parsed (a 400 KB PDF cost about 1 GB of memory before this control; a 10 MB one could take the host down) | Parsing runs in a separate `spawn`ed worker process with an address-space limit (`PARSER_MEMORY_LIMIT_MB`, default 1024) and a deadline (`PARSER_TIMEOUT_SECONDS`, default 30). A bomb fails inside the worker and is reported as `corrupt_file`; a worker that is too slow, crashes or fails unexpectedly is killed and replaced, and every 50 files it is replaced anyway. Replies are JSON, never pickle. Checked in Docker: a 917 KB file inflating to 900 MB got a 422 in about a second and the container stayed at about 150 MiB | `test_a_decompression_bomb_is_refused_by_the_memory_limit`, `test_a_decompression_bomb_is_a_clean_422_and_the_api_keeps_working`, `test_the_worker_does_not_load_the_web_app_or_the_models` |
+| DOCX text hidden in structures a simple reader skips, or XML that expands | `word/document.xml` is read as XML (content controls, text boxes once, nested tables, tracked insertions; never deleted text), entities are not resolved, and reading stops at 5 MB of XML, 200,000 blocks or 500,000 characters | `tests/unit/test_docx_text.py` |
+| Text that grows when normalised (one ligature becomes eighteen characters) | The 500,000-character cap is applied again to the normalised text, and the semantic tier reads at most 400 chunks | `test_text_that_normalising_grew_past_the_cap_is_not_analysed`, `test_only_the_first_chunks_*` |
 | PDF with a huge page tree | Pages counted lazily and the count capped at 40 before page objects are built | `test_more_than_40_pages_*` |
 | File whose name or type lies | Format decided only by magic bytes; the filename and content type are never read | `test_signature_has_no_filename`, `test_content_decides_*` |
 | Path traversal through the filename | The filename never reaches any file operation | `test_hostile_filenames_are_ignored` |
@@ -42,8 +45,10 @@ bytes) · API to database · API to the Python packages it imports.
 | Resume text kept after use | Only snippets stored; results expire after `RESUME_TTL_HOURS`; expired rows deleted at startup and on every analysis | `test_delete_expired_*` |
 | XSS through resume text rendered in the UI | Snippets are rendered as React text, never as HTML | `EvidenceSnippet` test with an `<img onerror>` payload |
 | Malicious learning-resource links | HTTPS with a real hostname only; `javascript:`, `data:`, `file:` rejected at load; links open with `rel="noopener noreferrer"` | `test_rejects_bad_resource_urls`, `ResourceCard` test |
-| Cross-origin calls from other websites | CORS allow-list of the web origin only, `GET`/`POST`/`DELETE`, no credentials | `test_cors_allows_only_the_configured_origins` |
+| Cross-origin calls from other websites | CORS allow-list of the web origin only, `GET`/`POST`/`DELETE`, the `Content-Type` and `Authorization` headers, no credentials | `test_cors_allows_only_the_configured_origins`, `test_a_browser_may_send_the_authorization_header` |
 | Somebody else's result read with a guessed id | With accounts on, the ownership check lives in the service and answers `not_found` (never `forbidden`, which would confirm the id exists) | `test_another_user_cannot_read_somebody_elses_result` |
+| Guessing passwords, or finding out which usernames exist | Sign-in does one password hash whether or not the name exists (a decoy hash), so the response time does not reveal it; five wrong passwords for a name refuse further attempts for 15 minutes (`too_many_attempts`, 429), counting unknown names the same way; registration is limited to 20 new accounts a minute overall. The counters live in memory, per process: they are reset by a restart and multiplied by the number of workers. A side effect is that someone can lock a known name out for 15 minutes by guessing at it | `test_an_unknown_name_costs_one_password_hash_like_a_known_one`, `test_the_attempt_after_the_limit_is_refused`, `test_registering_is_limited_overall` |
+| An unauthenticated caller using a route that reads a resume | With accounts on, every route that accepts a resume (analyse and rank-roles) needs a session | `test_ranking_roles_needs_a_session_when_accounts_are_on` |
 | A stolen database giving away live sessions | Only the SHA-256 of a session token is stored | `test_the_session_is_stored_as_a_hash` |
 | A stolen database giving away passwords | Only a salted PBKDF2-HMAC-SHA256 hash is stored, with a per-user random salt | `test_a_password_is_never_stored_in_the_clear` |
 | A token leaking into logs or history | The token travels in the `Authorization` header, never in a URL | `test_sends_the_token_when_signing_out` |
@@ -126,8 +131,8 @@ Complete every item before the app is reachable by anyone but its owner.
 - [ ] Upgrade Next.js to a patched major version and re-run the frontend tests and build.
 - [ ] Add authentication and per-user result ownership; stop returning results to anyone who has the id. *(Accounts are implemented and off by default: switch `ENABLE_AUTH` on, then work through the rest of this list.)*
 - [ ] Put the app behind TLS and set the CORS allow-list to the real origin only.
-- [ ] Add rate limiting and a request timeout for uploads and analyses.
-- [ ] Scan uploads (for example with an antivirus engine) and run parsing in a sandbox.
+- [ ] Add rate limiting for uploads and analyses. *(Sign-in and registration are limited, and parsing has a deadline; upload volume is not limited. Use a reverse proxy.)*
+- [ ] Scan uploads (for example with an antivirus engine). *(Parsing already runs in a memory-limited worker process; it is not a security sandbox, so a parser exploit would still run as the API's user inside the container.)*
 - [ ] Replace the local default database password and keep secrets out of the image and repository.
 - [ ] Review log output on the deployed system at `INFO` and `DEBUG` for resume content.
 - [ ] Confirm the retention period (`RESUME_TTL_HOURS`) with the people whose data is processed.

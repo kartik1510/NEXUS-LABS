@@ -130,3 +130,46 @@ def test_the_pdf_never_carries_raw_resume_text_beyond_the_stored_snippets() -> N
     # The only resume text in the PDF is the snippet that backs a result.
     assert "Skills: Python, SQL, PostgreSQL, Git" in text
     assert "jane.doe@example.com" not in text
+
+
+# --- scripts the built-in PDF font cannot draw ------------------------------------------------
+
+
+def flat(pdf_bytes: bytes) -> str:
+    """The PDF's text with line wraps collapsed, so a sentence can be matched across lines."""
+    return " ".join(text_of(pdf_bytes).split())
+
+
+def analysis_with_snippet(snippet: str) -> AnalysisOut:
+    analysis = sample_analysis()
+    python = next(skill for skill in analysis.skills if skill.skill_id == "python")
+    assert python.evidence is not None
+    python.evidence.snippet = snippet
+    python.evidence.start = 0
+    python.evidence.end = 6
+    return analysis
+
+
+def test_characters_the_font_cannot_draw_become_question_marks_with_a_note() -> None:
+    devanagari = "".join(chr(code) for code in (0x928, 0x92E, 0x938, 0x94D, 0x924, 0x947))
+    emoji = chr(0x1F600)
+    text = flat(build_pdf(analysis_with_snippet(f"Python {devanagari} {emoji} done")))
+
+    assert "Python ?????? ? done" in text  # one mark per character, never filler glyphs
+    assert "could not be shown" in text
+
+
+def test_accents_and_curly_quotes_are_drawn_and_need_no_note() -> None:
+    text = text_of(build_pdf(analysis_with_snippet("Python café “quoted” – done")))
+
+    assert "café" in text
+    assert "could not be shown" not in text
+
+
+def test_the_note_appears_once_however_many_snippets_are_affected() -> None:
+    analysis = analysis_with_snippet("Python " + chr(0x4F60) + chr(0x597D))
+    for skill in analysis.skills:
+        if skill.evidence is not None and skill.skill_id != "python":
+            skill.evidence.snippet = skill.skill_id + " " + chr(0x4F60)
+
+    assert flat(build_pdf(analysis)).count("could not be shown") == 1

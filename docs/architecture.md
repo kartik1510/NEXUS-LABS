@@ -109,8 +109,13 @@ packages are an optional install (`uv sync --extra semantic`); keyword mode neve
   document (`npm run gen:api`); CI fails if the committed types are stale.
 * **Errors.** Nine domain codes (`unsupported_format`, `file_too_large`, `too_many_pages`,
   `no_text_layer`, `corrupt_file`, `unknown_job`, `model_unavailable`, `not_found`, `expired`) and
-  six transport codes (`invalid_request`, `internal_error`, `not_ready`, `unauthorized`,
-  `forbidden`, `conflict`). Every body is `{code, message}`.
+  seven transport codes (`invalid_request`, `internal_error`, `not_ready`, `unauthorized`,
+  `forbidden`, `conflict`, `too_many_attempts`). Every body is `{code, message}`.
+* **Untrusted files are parsed in a worker process.** `parse_resume` is a pure function, but the
+  API calls it through `ParserSandbox` (`app/parsing/sandbox.py`): one `spawn`ed worker with an
+  address-space limit and a deadline, killed and replaced when a file misbehaves, answering in
+  JSON. Files are parsed one at a time. The worker starts with the first upload, so keyword-only
+  startup and the tests that never upload stay as fast as before.
 * **The PDF carries nothing more than the API does.** `build_pdf` is a pure function over the
   response model, so the document cannot contain anything the result did not already hold: no
   file name, no raw resume text, no user id.

@@ -223,6 +223,7 @@ def test_transport_codes_are_separate_from_the_nine_domain_codes() -> None:
         "unauthorized",
         "forbidden",
         "conflict",
+        "too_many_attempts",
     }
     assert not set(TRANSPORT_STATUS) & set(STATUS_BY_CODE)
     assert AppError("invalid_request").status_code == 422
@@ -231,6 +232,7 @@ def test_transport_codes_are_separate_from_the_nine_domain_codes() -> None:
     assert AppError("unauthorized").status_code == 401
     assert AppError("forbidden").status_code == 403
     assert AppError("conflict").status_code == 409
+    assert AppError("too_many_attempts").status_code == 429
     assert all(AppError(code).message for code in TRANSPORT_STATUS)
 
 

@@ -44,6 +44,9 @@ logger = logging.getLogger("skillbridge.semantic")
 
 # "Tokens" are whitespace-separated words here: a stable proxy that keeps every chunk well under
 # the embedding model's own 512-token limit.
+# The most resume chunks encoded per analysis. A real resume has a few dozen; the cap keeps a
+# pathological one (thousands of tiny sentences) from costing seconds of embedding time.
+MAX_CHUNKS = 400
 MAX_CHUNK_TOKENS = 64
 
 Vector = NDArray[np.float32]
@@ -188,6 +191,7 @@ def find_uncertain(
     # A negated sentence ("Not familiar with scikit-learn") is about as close to the skill as an
     # affirmative one, so it is never used as evidence (the same cues the keyword tier uses).
     spans = [(s, e) for s, e in chunk_resume(text) if not _has_negation_cue(text[s:e])]
+    spans = spans[:MAX_CHUNKS]
     if not spans:
         return {}
     chunk_vectors = encoder.encode([text[start:end] for start, end in spans])
