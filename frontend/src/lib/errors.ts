@@ -29,7 +29,7 @@ const MESSAGES: Record<ClientErrorCode, string> = {
   too_many_pages:
     "That PDF has more than 40 pages. Upload just your resume, which should be much shorter.",
   no_text_layer:
-    "This PDF looks scanned; export a text version and upload that instead (a scan has no text for us to read).",
+    "This PDF looks scanned; export a text version and upload that instead. A scan, or a picture of a resume saved as a PDF, has no text for us to read: if you cannot select the words with your mouse, that is the case.",
   corrupt_file:
     "We could not read that file. It may be damaged or password-protected. Try exporting it again.",
   unknown_job: "That role is not available. Please choose one from the list.",

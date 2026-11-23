@@ -48,4 +48,11 @@ describe("friendlyMessage", () => {
   it("falls back to a generic message for codes it does not know", () => {
     expect(friendlyMessage("something_new" as never)).toBe(friendlyMessage("internal_error"));
   });
+
+  it("tells the user that a picture of a resume saved as a PDF has no text either", () => {
+    const message = friendlyMessage("no_text_layer");
+
+    expect(message).toContain("picture");
+    expect(message).toContain("select the words");
+  });
 });

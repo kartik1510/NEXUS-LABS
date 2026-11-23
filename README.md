@@ -25,6 +25,10 @@ API_PORT=8001 CORS_ORIGINS=http://127.0.0.1:3100 make api    # CORS_ORIGINS is r
 NEXT_PUBLIC_API_BASE=http://127.0.0.1:8001/api/v1 WEB_PORT=3100 make web
 ```
 
+No resume handy? Upload one of the synthetic files in [`samples/`](samples/README.md); each one
+demonstrates something different (a Word file, paraphrased skills, a weak resume). A PDF that is
+only a picture of a resume cannot be read: there is no OCR.
+
 ### With Docker
 
 ```bash
