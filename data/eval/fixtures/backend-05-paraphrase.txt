@@ -1,0 +1,4 @@
+Built web services that other programs call over HTTP, returning structured data.
+Stored records in a relational database and wrote queries to report on them.
+Packaged everything so it runs identically on any server.
+Reviewed changes through shared branches.

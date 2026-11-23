@@ -1,0 +1,2 @@
+Built the server side with a JavaScript runtime and a relational database, exposing JSON endpoints to a web client built with a component library.
+Wrote automated tests and set up pipelines that build and test every push.

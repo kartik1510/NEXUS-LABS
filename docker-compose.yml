@@ -1,0 +1,77 @@
+# docker compose up --build    then open http://127.0.0.1:3000
+#
+# Everything is published on the host's loopback only (127.0.0.1). The database is not
+# published at all: it is reachable only from the api container on the compose network.
+# See docs/threat_model.md before changing any of that.
+name: skillbridge
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-skillbridge}
+      # Local-only default: the database is not reachable from outside the compose network.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skillbridge-local}
+      POSTGRES_DB: ${POSTGRES_DB:-skillbridge}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SEMANTIC: ${SEMANTIC:-false}   # true bakes the embedding model into the image (hybrid mode)
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-skillbridge}:${POSTGRES_PASSWORD:-skillbridge-local}@db:5432/${POSTGRES_DB:-skillbridge}
+      DATA_DIR: /app/data
+      MATCHER_MODE: ${MATCHER_MODE:-keyword}
+      RESUME_TTL_HOURS: ${RESUME_TTL_HOURS:-24}
+      SEMANTIC_THRESHOLD: ${SEMANTIC_THRESHOLD:-0.72}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENABLE_AUTH: ${ENABLE_AUTH:-false}     # true: results belong to the signed-in user
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-24}
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}   # set to 1 with SEMANTIC=true: never reach out to the hub
+      CORS_ORIGINS: http://127.0.0.1:${WEB_PORT:-3000},http://localhost:${WEB_PORT:-3000}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    # Explicit here because `web` waits for it (mirrors the HEALTHCHECK in backend/Dockerfile).
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=4).status == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: http://127.0.0.1:${API_PORT:-8000}/api/v1
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  dbdata:

@@ -1,0 +1,7 @@
+Imran Qureshi
+Infrastructure engineer, Ubuntu and Debian servers.
+- Wrote Bash scripts and Ansible playbooks to configure servers.
+- Provisioned AWS resources with Terraform and ran services on Kubernetes (k8s).
+- Built Jenkins pipelines for continuous delivery and set up Grafana dashboards.
+- Docker images for every service; configured DNS and load balancing.
+- Have never used GitHub Actions.

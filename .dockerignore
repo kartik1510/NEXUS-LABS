@@ -1,0 +1,20 @@
+# Build context is the repository root (the API image needs data/ as well as backend/).
+.git
+.github
+.env
+.env.*
+!.env.example
+**/node_modules
+**/.venv
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.db
+.superpowers
+.remember
+.claude
+data/cache
+e2e
+docs

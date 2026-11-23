@@ -1,0 +1,2 @@
+Created interactive dashboards with a component library from Facebook and the scripting language that runs in every browser.
+Added static typing with the strict superset of that language.

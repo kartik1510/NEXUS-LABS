@@ -1,0 +1,8 @@
+Rohan Das
+Full-stack developer.
+Skills: JavaScript, TypeScript, React, Node.js, PostgreSQL, SQL, REST APIs, Git, Docker, Jest
+- Built a React and TypeScript front end for a booking app, with an Express and Node.js API behind it.
+- Designed PostgreSQL tables and wrote SQL for reporting.
+- Added Jest tests and a CI/CD pipeline that ran them on every push.
+- Worked in two-week sprints using Scrum.
+HTML5 and CSS3 for all pages.

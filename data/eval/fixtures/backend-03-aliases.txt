@@ -1,0 +1,6 @@
+Priya Nair - priya.nair@example.com
+Skills: Postgres (psql), RESTful services, Ubuntu, unit testing, Kanban boards
+Experience:
+Built a RESTful API with Python 3 and wrote integration testing scripts.
+Daily use of GitHub for version control and pull requests.
+Containerisation of services with Dockerfile and docker compose.

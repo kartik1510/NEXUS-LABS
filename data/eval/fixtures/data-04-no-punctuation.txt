@@ -1,0 +1,5 @@
+Data analyst intern
+Built dashboards with Tableau and SQL for weekly sales review
+Cleaned survey data with pandas and NumPy
+Automated monthly reports using Python scripts
+Tracked changes with Git

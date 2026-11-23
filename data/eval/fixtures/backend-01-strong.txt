@@ -1,0 +1,19 @@
+Alex Rivera
+alex.rivera@example.com | github.com/example-alex | Pune, India
+
+SUMMARY
+Backend developer with two internships building web services.
+
+SKILLS
+Python3, SQL, Postgres, Git, REST API design, Docker, pytest, Ubuntu, CI/CD
+
+EXPERIENCE
+Backend Intern, Example Labs (Jun 2025 - Dec 2025)
+- Built REST endpoints in Python and tested them with pytest.
+- Wrote SQL migrations for a PostgreSQL database and reviewed queries.
+- Packaged the service with Docker and deployed it on an Ubuntu server.
+- Set up continuous integration so every commit ran the tests.
+- Worked in two-week sprints with daily standups (Scrum).
+
+EDUCATION
+B.Tech Computer Science, Example University

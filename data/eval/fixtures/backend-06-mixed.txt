@@ -1,0 +1,3 @@
+Python developer.
+Automated the build and release so every change is tested and shipped without manual steps.
+Wrote checks that run before every merge.

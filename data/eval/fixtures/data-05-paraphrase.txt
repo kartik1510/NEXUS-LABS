@@ -1,0 +1,3 @@
+Collected sales figures from several systems, merged and tidied them, then produced weekly charts and dashboards for managers.
+Used spreadsheets for quick pivots.
+Wrote queries against the company database.

@@ -1,0 +1,3 @@
+Trained models that recognise images using layers of artificial neurons.
+Checked results with held-out data and error metrics.
+Packaged the trained model behind a service and tracked experiments.

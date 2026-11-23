@@ -1,0 +1,3 @@
+Automated server setup with declarative scripts so every machine ends up identical.
+Defined cloud resources in code and reviewed them like application code.
+Watched dashboards and alerts to catch outages early.

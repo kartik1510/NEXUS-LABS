@@ -1,0 +1,107 @@
+{
+  "jobs": [
+    {
+      "id": "junior-backend-engineer",
+      "title": "Junior Backend Engineer",
+      "required": [
+        {"skill_id": "python", "weight": 0.25},
+        {"skill_id": "sql", "weight": 0.15},
+        {"skill_id": "postgresql", "weight": 0.10},
+        {"skill_id": "git", "weight": 0.10},
+        {"skill_id": "rest-apis", "weight": 0.10},
+        {"skill_id": "docker", "weight": 0.08},
+        {"skill_id": "testing", "weight": 0.07},
+        {"skill_id": "linux", "weight": 0.05},
+        {"skill_id": "ci-cd", "weight": 0.05},
+        {"skill_id": "agile", "weight": 0.05}
+      ]
+    },
+    {
+      "id": "data-analyst",
+      "title": "Data Analyst",
+      "required": [
+        {"skill_id": "sql", "weight": 0.25},
+        {"skill_id": "python", "weight": 0.20},
+        {"skill_id": "pandas", "weight": 0.15},
+        {"skill_id": "data-visualization", "weight": 0.15},
+        {"skill_id": "excel", "weight": 0.10},
+        {"skill_id": "numpy", "weight": 0.05},
+        {"skill_id": "git", "weight": 0.05},
+        {"skill_id": "scikit-learn", "weight": 0.05}
+      ]
+    },
+    {
+      "id": "frontend-developer",
+      "title": "Frontend Developer",
+      "required": [
+        {"skill_id": "javascript", "weight": 0.20},
+        {"skill_id": "react", "weight": 0.18},
+        {"skill_id": "typescript", "weight": 0.12},
+        {"skill_id": "css", "weight": 0.12},
+        {"skill_id": "html", "weight": 0.10},
+        {"skill_id": "responsive-design", "weight": 0.08},
+        {"skill_id": "git", "weight": 0.08},
+        {"skill_id": "testing", "weight": 0.07},
+        {"skill_id": "web-accessibility", "weight": 0.05}
+      ]
+    },
+    {
+      "id": "full-stack-developer",
+      "title": "Full-Stack Developer",
+      "required": [
+        {"skill_id": "javascript", "weight": 0.12},
+        {"skill_id": "react", "weight": 0.12},
+        {"skill_id": "nodejs", "weight": 0.10},
+        {"skill_id": "typescript", "weight": 0.08},
+        {"skill_id": "sql", "weight": 0.08},
+        {"skill_id": "rest-apis", "weight": 0.08},
+        {"skill_id": "git", "weight": 0.08},
+        {"skill_id": "postgresql", "weight": 0.06},
+        {"skill_id": "testing", "weight": 0.06},
+        {"skill_id": "html", "weight": 0.05},
+        {"skill_id": "css", "weight": 0.05},
+        {"skill_id": "docker", "weight": 0.05},
+        {"skill_id": "agile", "weight": 0.04},
+        {"skill_id": "ci-cd", "weight": 0.03}
+      ]
+    },
+    {
+      "id": "ml-ai-engineer",
+      "title": "ML / AI Engineer",
+      "required": [
+        {"skill_id": "python", "weight": 0.20},
+        {"skill_id": "machine-learning", "weight": 0.12},
+        {"skill_id": "pytorch", "weight": 0.10},
+        {"skill_id": "scikit-learn", "weight": 0.08},
+        {"skill_id": "pandas", "weight": 0.08},
+        {"skill_id": "deep-learning", "weight": 0.08},
+        {"skill_id": "statistics", "weight": 0.08},
+        {"skill_id": "numpy", "weight": 0.06},
+        {"skill_id": "sql", "weight": 0.06},
+        {"skill_id": "git", "weight": 0.06},
+        {"skill_id": "docker", "weight": 0.05},
+        {"skill_id": "mlops", "weight": 0.03}
+      ]
+    },
+    {
+      "id": "devops-engineer",
+      "title": "DevOps Engineer",
+      "required": [
+        {"skill_id": "linux", "weight": 0.14},
+        {"skill_id": "docker", "weight": 0.12},
+        {"skill_id": "kubernetes", "weight": 0.12},
+        {"skill_id": "ci-cd", "weight": 0.10},
+        {"skill_id": "terraform", "weight": 0.08},
+        {"skill_id": "aws", "weight": 0.08},
+        {"skill_id": "bash", "weight": 0.06},
+        {"skill_id": "git", "weight": 0.06},
+        {"skill_id": "ansible", "weight": 0.05},
+        {"skill_id": "networking", "weight": 0.05},
+        {"skill_id": "monitoring", "weight": 0.05},
+        {"skill_id": "python", "weight": 0.03},
+        {"skill_id": "github-actions", "weight": 0.03},
+        {"skill_id": "application-security", "weight": 0.03}
+      ]
+    }
+  ]
+}

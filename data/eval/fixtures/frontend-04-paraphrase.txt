@@ -1,0 +1,5 @@
+Tara Joshi
+Built interactive web pages that adapt from phones to large monitors.
+Made forms usable with a keyboard and screen readers.
+Wrote automated checks that run before every release.
+Version history kept in a shared repository with branches.

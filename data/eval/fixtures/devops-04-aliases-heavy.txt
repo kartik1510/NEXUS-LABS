@@ -1,0 +1,1 @@
+SRE with Ubuntu, bash, k8s, helm charts, terraform, Azure and AWS; CI via Jenkins and GitLab CI; Prometheus and Grafana; Ansible playbooks; load balancing; OWASP.

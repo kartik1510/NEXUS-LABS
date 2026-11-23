@@ -1,0 +1,1 @@
+Skills: Tableau, Power BI, SQL, Python, Microsoft Excel, Git, NumPy

@@ -1,0 +1,4 @@
+Karan Mehta
+Skills: HTML, CSS, JavaScript, Git
+- React to customer feedback quickly and keep stakeholders updated.
+- Built a personal portfolio page with plain HTML and CSS.

@@ -1,0 +1,2 @@
+Hobbies: reading about deep learning papers and listening to statistics podcasts.
+Skills: Python, SQL.

@@ -1,0 +1,2 @@
+Linux servers.
+Wrote the files that describe how each service is packaged into an image, and the manifests that schedule many copies across a cluster, restarting any that fail.

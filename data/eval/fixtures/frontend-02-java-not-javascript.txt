@@ -1,0 +1,4 @@
+Neha Kulkarni
+Java and Spring Boot developer with two years of backend experience.
+I have no JavaScript experience and have never used React.
+Comfortable with Git and Maven.

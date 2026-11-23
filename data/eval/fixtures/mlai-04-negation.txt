@@ -1,0 +1,2 @@
+No experience with PyTorch; used TensorFlow and Keras instead.
+Comfortable with scikit-learn and numpy; no formal statistics course.

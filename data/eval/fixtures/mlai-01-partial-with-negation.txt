@@ -1,0 +1,7 @@
+Anita Sen
+Machine learning student.
+Skills: Python, PyTorch, NumPy, pandas, scikit-learn, Git
+- Trained a convolutional neural network in PyTorch to classify plant diseases.
+- Cleaned data with pandas and compared baselines built with scikit-learn.
+- Studied statistics and probability for a university course.
+- No experience with Docker or MLOps yet.

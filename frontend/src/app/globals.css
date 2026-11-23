@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #f3f6f9;
+    color: #0b3b5b;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply font-ui text-[1.0625rem] leading-relaxed antialiased;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 3px solid #0b3b5b;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* The one signature element: a highlighter mark on resume text. */
+  .highlight {
+    background-color: transparent;
+    color: inherit;
+    background-image: linear-gradient(
+      transparent 0.2em,
+      #ffe14d 0.2em,
+      #ffe14d 94%,
+      transparent 94%
+    );
+    padding: 0 0.15em;
+    border-radius: 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Plays once on the Home page example; everywhere else the mark is static. */
+  .highlight-sweep {
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    animation: highlight-sweep 900ms ease-out 500ms forwards;
+  }
+
+  @keyframes highlight-sweep {
+    to {
+      background-size: 100% 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .highlight-sweep {
+      animation: none;
+      background-size: 100% 100%;
+    }
+  }
+}

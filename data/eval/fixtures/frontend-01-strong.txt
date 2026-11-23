@@ -1,0 +1,5 @@
+Ishaan Gupta
+Skills: JavaScript, TypeScript, React, HTML5, CSS3, Git, Jest
+- Built a responsive, mobile-first storefront in React and TypeScript.
+- Audited pages against WCAG and fixed accessibility issues.
+- Wrote component tests with Jest.

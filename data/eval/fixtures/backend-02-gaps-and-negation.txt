@@ -1,0 +1,10 @@
+Sam Patel
+sam.patel@example.com
+
+PROJECTS
+- Library catalogue app: built with Python and SQL (SQLite); version controlled with Git.
+- Wrote unit tests for the search function.
+- Have no experience with Docker or Kubernetes yet; planning to learn them.
+
+HOBBIES
+Chess, cycling, bird watching. I like to excel at team sports.

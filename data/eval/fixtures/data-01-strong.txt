@@ -1,0 +1,8 @@
+Meera Shah
+meera.shah@example.com
+
+Skills: SQL, Python, pandas, NumPy, scikit-learn, matplotlib, Microsoft Excel, Git
+
+- Analysed sales data with SQL and pandas, then charted trends in matplotlib.
+- Built a churn model using sklearn and NumPy.
+- Maintained Excel pivot tables for the finance team.

@@ -1,0 +1,5 @@
+Rahul Verma
+Skills: SQL, Python, Excel
+Not familiar with scikit-learn or deep learning yet.
+Weekly dashboards: pivot tables and charts in Excel.
+Hobbies: I like to excel at chess and to express myself through photography.

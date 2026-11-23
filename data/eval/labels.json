@@ -1,0 +1,199 @@
+{
+  "annotators": 1,
+  "cohens_kappa": null,
+  "_comment": "Synthetic resumes labelled by a single author (no inter-annotator agreement). true_skills = what the resume demonstrates (ground truth for precision/recall). expected_keyword_skills = what the KEYWORD matcher is pinned to find; omitted when equal to true_skills. expected_score = pinned range for the keyword score. This is a preliminary prototype evaluation until at least 30 independently labelled cases exist.",
+  "cases": [
+    {
+      "id": "backend-01-strong", "file": "backend-01-strong.txt", "job_id": "junior-backend-engineer", "split": "dev",
+      "true_skills": ["python", "sql", "postgresql", "git", "rest-apis", "docker", "testing", "linux", "ci-cd", "agile"],
+      "expected_score": [99.5, 100.0],
+      "notes": "Every required skill present, some via aliases (Python3, Postgres, Ubuntu, continuous integration, Scrum)."
+    },
+    {
+      "id": "backend-02-gaps-and-negation", "file": "backend-02-gaps-and-negation.txt", "job_id": "junior-backend-engineer", "split": "dev",
+      "true_skills": ["python", "sql", "git", "testing"],
+      "expected_score": [56.5, 57.5],
+      "notes": "Docker is explicitly negated ('no experience with Docker'); 'excel' as a verb in hobbies is not a skill."
+    },
+    {
+      "id": "backend-03-aliases", "file": "backend-03-aliases.txt", "job_id": "junior-backend-engineer", "split": "dev",
+      "true_skills": ["python", "postgresql", "rest-apis", "linux", "testing", "agile", "git", "docker"],
+      "expected_score": [79.5, 80.5],
+      "notes": "Aliases only: Postgres/psql, RESTful, Ubuntu, unit testing, Kanban, GitHub, Dockerfile. SQL is implied by psql but never stated, so it is labelled absent."
+    },
+    {
+      "id": "backend-04-one-line", "file": "backend-04-one-line.txt", "job_id": "junior-backend-engineer", "split": "test",
+      "true_skills": ["python", "sql", "git"],
+      "expected_score": [49.5, 50.5],
+      "notes": "One-line resume."
+    },
+    {
+      "id": "data-01-strong", "file": "data-01-strong.txt", "job_id": "data-analyst", "split": "dev",
+      "true_skills": ["sql", "python", "pandas", "numpy", "scikit-learn", "data-visualization", "excel", "git"],
+      "expected_score": [99.5, 100.0],
+      "notes": "All required skills; sklearn alias; matplotlib counts as data visualization."
+    },
+    {
+      "id": "data-02-negation-and-hobbies", "file": "data-02-negation-and-hobbies.txt", "job_id": "data-analyst", "split": "dev",
+      "true_skills": ["sql", "python", "excel"],
+      "expected_score": [54.5, 55.5],
+      "notes": "scikit-learn negated ('Not familiar with'); lower-case 'excel at chess' must not match the case-sensitive Excel skill."
+    },
+    {
+      "id": "data-03-skills-only", "file": "data-03-skills-only.txt", "job_id": "data-analyst", "split": "dev",
+      "true_skills": ["data-visualization", "sql", "python", "excel", "git", "numpy"],
+      "expected_score": [79.5, 80.5],
+      "notes": "A bare skills list on one line; Tableau and Power BI map to data visualization."
+    },
+    {
+      "id": "data-04-no-punctuation", "file": "data-04-no-punctuation.txt", "job_id": "data-analyst", "split": "test",
+      "true_skills": ["sql", "data-visualization", "pandas", "numpy", "python", "git"],
+      "expected_score": [84.5, 85.5],
+      "notes": "Bullets with no punctuation at all; sentences end at line breaks."
+    },
+    {
+      "id": "frontend-01-strong", "file": "frontend-01-strong.txt", "job_id": "frontend-developer", "split": "dev",
+      "true_skills": ["javascript", "typescript", "react", "html", "css", "responsive-design", "git", "testing", "web-accessibility"],
+      "expected_score": [99.5, 100.0],
+      "notes": "HTML5/CSS3 aliases, mobile-first, WCAG, Jest."
+    },
+    {
+      "id": "frontend-02-java-not-javascript", "file": "frontend-02-java-not-javascript.txt", "job_id": "frontend-developer", "split": "dev",
+      "true_skills": ["java", "spring-boot", "git"],
+      "expected_score": [7.5, 8.5],
+      "notes": "Java is not JavaScript; 'no JavaScript experience' and 'never used React' are negated."
+    },
+    {
+      "id": "frontend-03-verb-react-false-positive", "file": "frontend-03-verb-react-false-positive.txt", "job_id": "frontend-developer", "split": "dev",
+      "true_skills": ["html", "css", "javascript", "git"],
+      "expected_keyword_skills": ["html", "css", "javascript", "git", "react"],
+      "expected_score": [67.5, 68.5],
+      "notes": "KNOWN LIMITATION pinned on purpose: a sentence starting with the verb 'React' matches the case-sensitive React skill (false positive worth 18 points). Update this case if the extractor learns to avoid it."
+    },
+    {
+      "id": "frontend-04-paraphrase", "file": "frontend-04-paraphrase.txt", "job_id": "frontend-developer", "split": "test",
+      "true_skills": ["responsive-design", "web-accessibility", "testing", "git"],
+      "expected_keyword_skills": [],
+      "expected_score": [0.0, 0.5],
+      "notes": "KNOWN LIMITATION pinned on purpose: every skill is described without its keyword, so the keyword tier finds nothing. This is the case the semantic tier (Phase C) is meant to help with."
+    },
+    {
+      "id": "fullstack-01-strong", "file": "fullstack-01-strong.txt", "job_id": "full-stack-developer", "split": "dev",
+      "true_skills": ["javascript", "typescript", "react", "nodejs", "sql", "rest-apis", "git", "postgresql", "testing", "html", "css", "docker", "agile", "ci-cd"],
+      "expected_score": [99.5, 100.0],
+      "notes": "All fourteen skills of the role, via names and aliases (Jest, Scrum, HTML5, CSS3, CI/CD)."
+    },
+    {
+      "id": "mlai-01-partial-with-negation", "file": "mlai-01-partial-with-negation.txt", "job_id": "ml-ai-engineer", "split": "dev",
+      "true_skills": ["python", "pytorch", "numpy", "pandas", "scikit-learn", "git", "deep-learning", "statistics", "machine-learning"],
+      "expected_score": [85.5, 86.5],
+      "notes": "Deep learning is shown through 'convolutional neural network'; Docker and MLOps are both negated by one 'No experience with' sentence; SQL is simply absent."
+    },
+    {
+      "id": "devops-01-aliases-and-negation", "file": "devops-01-aliases-and-negation.txt", "job_id": "devops-engineer", "split": "test",
+      "true_skills": ["linux", "bash", "ansible", "aws", "terraform", "kubernetes", "ci-cd", "monitoring", "docker", "networking", "jenkins"],
+      "expected_score": [84.5, 85.5],
+      "notes": "Aliases: Ubuntu, k8s, continuous delivery, Grafana, DNS and load balancing. GitHub Actions is negated, and it also hides the 'GitHub' alias of Git, so Git stays unmatched."
+    },
+    {
+      "id": "backend-05-paraphrase", "file": "backend-05-paraphrase.txt", "job_id": "junior-backend-engineer", "split": "test",
+      "true_skills": ["rest-apis", "sql", "docker", "git"],
+      "expected_keyword_skills": [],
+      "expected_score": [0.0, 0.5],
+      "notes": "PARAPHRASE: web services over HTTP, queries on a relational database, packaging that runs identically, shared branches. No taxonomy keyword appears."
+    },
+    {
+      "id": "backend-06-mixed", "file": "backend-06-mixed.txt", "job_id": "junior-backend-engineer", "split": "dev",
+      "true_skills": ["python", "ci-cd", "testing"],
+      "expected_keyword_skills": ["python"],
+      "expected_score": [24.5, 25.5],
+      "notes": "MIXED: Python is named; automated build/release and pre-merge checks are described without CI/CD or testing keywords."
+    },
+    {
+      "id": "data-05-paraphrase", "file": "data-05-paraphrase.txt", "job_id": "data-analyst", "split": "test",
+      "true_skills": ["data-visualization", "excel", "sql"],
+      "expected_keyword_skills": [],
+      "expected_score": [0.0, 0.5],
+      "notes": "PARAPHRASE: charts and dashboards, spreadsheets with pivots, queries against a database."
+    },
+    {
+      "id": "data-06-mixed", "file": "data-06-mixed.txt", "job_id": "data-analyst", "split": "dev",
+      "true_skills": ["python", "data-visualization"],
+      "expected_keyword_skills": ["python"],
+      "expected_score": [19.5, 20.5],
+      "notes": "MIXED: Python named; plots described without a visualisation tool name. 'predictive models' is not labelled as scikit-learn."
+    },
+    {
+      "id": "data-07-unicode-and-odd-characters", "file": "data-07-unicode-and-odd-characters.txt", "job_id": "data-analyst", "split": "test",
+      "true_skills": ["python", "sql", "pandas", "scikit-learn", "git"],
+      "expected_score": [69.5, 70.5],
+      "notes": "Full-width 'Python', a zero-width space inside 'pandas' and a non-breaking hyphen in 'scikit-learn': all must still match after normalisation."
+    },
+    {
+      "id": "frontend-05-paraphrase", "file": "frontend-05-paraphrase.txt", "job_id": "frontend-developer", "split": "dev",
+      "true_skills": ["react", "javascript", "typescript"],
+      "expected_keyword_skills": [],
+      "expected_score": [0.0, 0.5],
+      "notes": "PARAPHRASE: a component library from Facebook, the scripting language of the browser, its typed superset."
+    },
+    {
+      "id": "frontend-06-case-sensitive-words", "file": "frontend-06-case-sensitive-words.txt", "job_id": "frontend-developer", "split": "test",
+      "true_skills": ["react", "html", "express"],
+      "expected_score": [27.5, 28.5],
+      "notes": "Positive control for case-sensitive names: 'React', 'Express' and 'HTML' in the skills line match; lower-case 'express', 'excel' and 'react' used as ordinary verbs do not."
+    },
+    {
+      "id": "fullstack-02-mixed-paraphrase", "file": "fullstack-02-mixed-paraphrase.txt", "job_id": "full-stack-developer", "split": "dev",
+      "true_skills": ["javascript", "nodejs", "sql", "rest-apis", "react", "testing", "ci-cd"],
+      "expected_keyword_skills": ["javascript"],
+      "expected_score": [11.5, 12.5],
+      "notes": "MIXED: only 'JavaScript' is named; server runtime, database, JSON endpoints, component library, tests and pipelines are all paraphrased."
+    },
+    {
+      "id": "fullstack-03-one-line", "file": "fullstack-03-one-line.txt", "job_id": "full-stack-developer", "split": "test",
+      "true_skills": ["javascript", "react", "nodejs", "sql", "git"],
+      "expected_score": [49.5, 50.5],
+      "notes": "One-line resume."
+    },
+    {
+      "id": "mlai-02-paraphrase", "file": "mlai-02-paraphrase.txt", "job_id": "ml-ai-engineer", "split": "dev",
+      "true_skills": ["deep-learning", "machine-learning", "mlops"],
+      "expected_keyword_skills": [],
+      "expected_score": [0.0, 0.5],
+      "notes": "PARAPHRASE: layers of artificial neurons, trained models, held-out data, packaging a model behind a service and tracking experiments."
+    },
+    {
+      "id": "mlai-03-hobby-keywords", "file": "mlai-03-hobby-keywords.txt", "job_id": "ml-ai-engineer", "split": "dev",
+      "true_skills": ["python", "sql"],
+      "expected_keyword_skills": ["python", "sql", "deep-learning", "statistics"],
+      "expected_score": [41.5, 42.5],
+      "notes": "KNOWN LIMITATION pinned on purpose: deep learning and statistics appear only as things the candidate reads and listens to in their spare time, but keyword matching counts them (two false positives)."
+    },
+    {
+      "id": "mlai-04-negation", "file": "mlai-04-negation.txt", "job_id": "ml-ai-engineer", "split": "test",
+      "true_skills": ["scikit-learn", "numpy", "tensorflow", "keras"],
+      "expected_score": [13.5, 14.5],
+      "notes": "PyTorch and statistics are negated; TensorFlow and Keras are real skills but not required for this role. Deep learning is not labelled because it is only implied."
+    },
+    {
+      "id": "devops-02-paraphrase", "file": "devops-02-paraphrase.txt", "job_id": "devops-engineer", "split": "dev",
+      "true_skills": ["ansible", "terraform", "monitoring"],
+      "expected_keyword_skills": [],
+      "expected_score": [0.0, 0.5],
+      "notes": "PARAPHRASE: declarative server setup, cloud resources defined in code, dashboards and alerts."
+    },
+    {
+      "id": "devops-03-mixed-paraphrase", "file": "devops-03-mixed-paraphrase.txt", "job_id": "devops-engineer", "split": "dev",
+      "true_skills": ["linux", "docker", "kubernetes"],
+      "expected_keyword_skills": ["linux"],
+      "expected_score": [13.5, 14.5],
+      "notes": "MIXED: Linux named; container images and cluster manifests described without Docker or Kubernetes."
+    },
+    {
+      "id": "devops-04-aliases-heavy", "file": "devops-04-aliases-heavy.txt", "job_id": "devops-engineer", "split": "dev",
+      "true_skills": ["linux", "kubernetes", "ci-cd", "terraform", "aws", "bash", "ansible", "networking", "monitoring", "application-security", "helm", "azure", "jenkins", "sre"],
+      "expected_score": [75.5, 76.5],
+      "notes": "Dense aliases on one line: Ubuntu, k8s, GitLab CI, Prometheus/Grafana, load balancing, OWASP. 'GitLab CI' is longer than the Git alias 'gitlab', so Git is correctly not matched."
+    }
+  ]
+}

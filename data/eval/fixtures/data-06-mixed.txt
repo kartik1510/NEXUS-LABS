@@ -1,0 +1,3 @@
+Data analyst intern.
+Studied customer churn with Python and built simple predictive models.
+Presented findings with clear plots.
