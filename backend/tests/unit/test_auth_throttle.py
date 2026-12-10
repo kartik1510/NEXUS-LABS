@@ -6,7 +6,6 @@ import hashlib
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from app.services.throttle import AttemptLimiter
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import AppError
@@ -18,6 +17,7 @@ from app.services.auth_service import (
     REGISTER_WINDOW,
     AuthService,
 )
+from app.services.throttle import AttemptLimiter
 
 ITERATIONS = 1_000
 PASSWORD = "correct horse battery"
