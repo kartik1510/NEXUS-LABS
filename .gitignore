@@ -28,3 +28,10 @@ test-results/
 .superpowers/
 .remember/
 .DS_Store
+
+# Capstone report and slides: they list enrolment numbers, so they stay local
+docs/report/
+
+# Office lock files
+.~lock.*
+~$*

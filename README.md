@@ -1,19 +1,39 @@
-# SkillBridge AI
+# NEXUS LABS
+
+[![CI](https://github.com/kartik1510/NEXUS-LABS/actions/workflows/ci.yml/badge.svg)](https://github.com/kartik1510/NEXUS-LABS/actions/workflows/ci.yml)
 
 A local-first, explainable resume-to-role skill-gap tool. Upload a resume (PDF or DOCX), pick a
 role, and get a **coverage** score where every skill points to the resume sentence that earned it,
 plus free resources for the skills it could not find.
 
-It reads keywords, not meaning, and says so on every result: a missing keyword does not prove a
-missing skill, and a present keyword does not prove proficiency. See
-[`docs/ml_evaluation.md`](docs/ml_evaluation.md) for what that costs in accuracy.
+The score counts keywords. A small AI model then looks for skills described in other words and
+marks them *uncertain*. Every result says what this cannot tell you: a missing keyword does not
+prove a missing skill, and a present keyword does not prove proficiency. See
+[`docs/ml_evaluation.md`](docs/ml_evaluation.md) for how accurate it is.
+
+![A result page: 70% coverage, with matched, uncertain and potentially missing skills](docs/screenshots/results.png)
+
+| Start here | Compare one resume with every role |
+| --- | --- |
+| ![Home page](docs/screenshots/home.png) | ![Analyze page with a ranked list of roles](docs/screenshots/compare-roles.png) |
+
+## Built with
+
+| Part | Tools |
+| --- | --- |
+| API | Python 3.11, FastAPI, SQLAlchemy, Alembic; SQLite locally, PostgreSQL 16 in Docker |
+| Matching | Keyword and alias matcher, plus `BAAI/bge-small-en-v1.5` embeddings for paraphrased skills |
+| Web app | Next.js 14, TypeScript, Tailwind CSS |
+| Quality | pytest, Vitest, Playwright, Ruff, mypy, GitHub Actions |
 
 ## Quick start
 
-You need Python 3.11 (installed for you by [uv](https://docs.astral.sh/uv/)) and Node 22 or newer.
+You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.11 for you) and Node 22 or newer.
 
 ```bash
-make install        # backend (uv sync) and frontend (npm ci)
+git clone https://github.com/kartik1510/NEXUS-LABS.git
+cd NEXUS-LABS
+make install        # backend, frontend and the AI model (the model is about 130 MB, once)
 make api            # terminal 1: API on http://127.0.0.1:8000 (SQLite, hot reload)
 make web            # terminal 2: web app on http://127.0.0.1:3000
 ```
@@ -65,7 +85,8 @@ Interactive docs: `http://127.0.0.1:8000/api/v1/docs`. Every error is `{"code", 
 ## How it works
 
 Five pure stages in `backend/app/ml`: parse the resume, extract skills (aliases, longest match,
-negation cues), score and classify, an optional semantic tier (Phase C), and recommend resources.
+negation cues), score and classify, find skills described in other words (the semantic tier), and
+recommend resources.
 Only the evidence snippets (at most 240 characters each) are stored, and they expire after
 `RESUME_TTL_HOURS` (default 24). Details: [`docs/architecture.md`](docs/architecture.md).
 
@@ -120,31 +141,35 @@ e2e/        Playwright end-to-end tests
 
 ## Status
 
-Built from [`docs/skillbridge-implementation-plan.pdf`](docs/skillbridge-implementation-plan.pdf)
-following [`docs/superpowers/plans/2026-11-23-skillbridge-ai.md`](docs/superpowers/plans/2026-11-23-skillbridge-ai.md).
+Built from [`docs/nexuslabs-implementation-plan.pdf`](docs/nexuslabs-implementation-plan.pdf)
+following [`docs/superpowers/plans/2026-11-23-nexuslabs.md`](docs/superpowers/plans/2026-11-23-nexuslabs.md).
 
 | Phase | State |
 | --- | --- |
 | A: foundation (upload, keyword matcher, API, three screens, Docker, CI) | Built and verified |
 | B: pasted job descriptions, reload by link, delete, 6 roles, 175 skills, 85 verified resources, 30 labelled cases | Built and verified |
 | B extras (what-if, best-fit roles, roadmap, resume tips, category chart) | Built and verified |
-| C: semantic "uncertain" tier (`MATCHER_MODE=hybrid`) and keyword-versus-hybrid evaluation | Built and evaluated; result is promising but not statistically distinguishable on 10 test cases |
+| C: semantic "uncertain" tier (runs on every analysis) and keyword-versus-hybrid evaluation | Built and evaluated; result is promising but not statistically distinguishable on 10 test cases |
 | D: PDF export, accounts with per-user history (`ENABLE_AUTH=true`) | Built and verified; accounts are off by default (`ENABLE_AUTH=true` turns them on), the PDF download is always available |
-| D: usability study, mentor cohort view, report, slides, demo | Not started: these need people, not code |
+| D: usability study, mentor cohort view, demo | Not started |
 
-What has been verified here: backend tests (94% line and branch coverage; the parser worker's own code runs in a child process that coverage does not follow), frontend tests, a real-browser end-to-end
+What has been verified here: backend tests (95% line and branch coverage; the parser worker's own code runs in a child process that coverage does not follow), frontend tests, a real-browser end-to-end
 suite (including WCAG 2.2 AA scans) against the production build, strict type-checking, Bandit,
 pip-audit and Semgrep (all clean), and the Docker Compose stack run end to end against PostgreSQL
 16. What has **not** been run here: the usability study and the demo, which need people. Known
 risks, including the Next.js 14 advisories, are in
 [`docs/threat_model.md`](docs/threat_model.md).
 
-### Hybrid mode
+### The semantic tier
+
+Every analysis runs it: the keyword matcher first, then an embedding model
+(`BAAI/bge-small-en-v1.5`) over the skills the keywords did not find. It adds "uncertain" skills and
+a labelled potential score, and never changes the headline coverage. `make install` (or the Docker
+build) downloads the model once; after that it runs offline. To fetch it on its own:
 
 ```bash
-cd backend && uv sync --extra semantic && uv run python -m scripts.download_model
-MATCHER_MODE=hybrid make api          # adds "uncertain" skills and a labelled potential score
+cd backend && uv run python -m scripts.download_model
 ```
 
 If the model cannot load, every analysis returns `503 model_unavailable`: the app never silently
-falls back to keyword-only results. With Docker, build with `SEMANTIC=true` (see `docker-compose.yml`).
+falls back to keyword-only results.
