@@ -8,7 +8,7 @@ const WEB_PORT = 3765;
 const API_BASE = `http://127.0.0.1:${API_PORT}/api/v1`;
 const WEB_ORIGIN = `http://127.0.0.1:${WEB_PORT}`;
 // A fresh database file per run, outside the repository.
-const DATABASE_FILE = path.join(os.tmpdir(), `skillbridge-e2e-${process.pid}.db`);
+const DATABASE_FILE = path.join(os.tmpdir(), `nexuslabs-e2e-${process.pid}.db`);
 
 export default defineConfig({
   testDir: "./tests",

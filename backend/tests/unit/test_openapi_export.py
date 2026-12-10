@@ -35,5 +35,5 @@ def test_main_writes_the_file_and_stdout_mode_prints_json(tmp_path: Path, capsys
     assert main([str(target)]) == 0
 
     written = json.loads(target.read_text(encoding="utf-8"))
-    assert written["info"]["title"] == "SkillBridge AI"
+    assert written["info"]["title"] == "NEXUS LABS"
     assert target.read_text(encoding="utf-8").endswith("\n")

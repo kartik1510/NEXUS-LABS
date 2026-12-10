@@ -18,7 +18,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.errors import AppError
 
-logger = logging.getLogger("skillbridge.api")
+logger = logging.getLogger("nexuslabs.api")
 
 
 def _json_error(code: str, status_code: int | None = None) -> JSONResponse:

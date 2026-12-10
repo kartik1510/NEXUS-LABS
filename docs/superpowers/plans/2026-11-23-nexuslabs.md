@@ -1,14 +1,14 @@
-# SkillBridge AI Implementation Plan
+# NEXUS LABS Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (chosen: native, single session) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build SkillBridge, a local-first, explainable resume-to-role skill-gap web app (installable PWA) with a keyword baseline (Phase A), a usable product (Phase B), an embedding "uncertain" tier with a head-to-head evaluation (Phase C), and an audited, verified result.
+**Goal:** Build NEXUS LABS, a local-first, explainable resume-to-role skill-gap web app (installable PWA) with a keyword baseline (Phase A), a usable product (Phase B), an embedding "uncertain" tier with a head-to-head evaluation (Phase C), and an audited, verified result.
 
 **Architecture:** Next.js 14 frontend talks to a FastAPI service under `/api/v1`. The service runs five pure pipeline stages in `app/ml` (parse, extract, score+classify, semantic tier, recommend) over curated JSON in `data/`, and stores only evidence snippets in PostgreSQL 16 (SQLite in tests). Layers inside the backend, in request order: `api`, `schemas`, `services`, `ml`, `parsing`, `db`, `core`. `ml` has no web or DB imports.
 
 **Tech Stack:** Python 3.11 (uv), FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, pdfplumber, python-docx, sentence-transformers (Phase C), pytest, ruff, mypy strict; Next.js 14 App Router, TypeScript strict, Tailwind, Vitest + Testing Library, Playwright; Docker Compose; GitHub Actions.
 
-**Spec:** `docs/skillbridge-implementation-plan.pdf` (copy of "SkillBridge AI — Full Implementation Plan", 2026-11-23). Section numbers below (§) refer to it.
+**Spec:** `docs/nexuslabs-implementation-plan.pdf` (copy of "NEXUS LABS — Full Implementation Plan", 2026-11-23). Section numbers below (§) refer to it.
 
 **Scope of this plan:** Phases A, B and C in full, then an audit task. Phase D items that need people or a deployment target (usability study with 6-8 peers, report, slides, recorded demo, auth + history, PDF export, mentor cohort view) are out of this plan and listed in Task 22 as documented follow-ups.
 
@@ -178,7 +178,7 @@ Inputs the spec implies but no feature task would otherwise test. Each line has 
 **Interfaces:**
 - Produces:
   ```python
-  class Settings(BaseSettings): database_url: str = "sqlite:///./skillbridge.db"; data_dir: Path = Path("../data"); matcher_mode: Literal["keyword","hybrid"] = "keyword"; resume_ttl_hours: int = 24; semantic_threshold: float = 0.75; embedding_model: str = "BAAI/bge-small-en-v1.5"; log_level: str = "INFO"
+  class Settings(BaseSettings): database_url: str = "sqlite:///./nexuslabs.db"; data_dir: Path = Path("../data"); matcher_mode: Literal["keyword","hybrid"] = "keyword"; resume_ttl_hours: int = 24; semantic_threshold: float = 0.75; embedding_model: str = "BAAI/bge-small-en-v1.5"; log_level: str = "INFO"
   def get_settings() -> Settings   # lru_cached
   STATUS_BY_CODE: dict[str, int]    # decision 5
   class AppError(Exception): code: str; message: str; status_code: int   # constructor AppError(code, message=None) looks up status and a default message

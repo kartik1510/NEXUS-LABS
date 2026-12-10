@@ -40,7 +40,7 @@ __all__ = [
     "skill_vectors",
 ]
 
-logger = logging.getLogger("skillbridge.semantic")
+logger = logging.getLogger("nexuslabs.semantic")
 
 # "Tokens" are whitespace-separated words here: a stable proxy that keeps every chunk well under
 # the embedding model's own 512-token limit.

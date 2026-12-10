@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 
 import pytest
@@ -11,6 +11,28 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+from app.ml.classifier import Evidence
+
+
+class SilentTier:
+    """Stands in for the embedding model: loaded, and finds nothing."""
+
+    status = "ready"
+
+    def warm(self) -> None:
+        pass
+
+    def find(self, text: str, missing_skill_ids: Sequence[str]) -> Mapping[str, Evidence]:
+        return {}
+
+
+@pytest.fixture(autouse=True)
+def no_real_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    """API tests never load the real model: it is slow and needs a download. Tests that care
+    about what the model finds pass their own tier to ``create_app``."""
+    monkeypatch.setattr(
+        "app.services.semantic_tier.build_semantic_tier", lambda catalog, settings: SilentTier()
+    )
 
 
 @pytest.fixture

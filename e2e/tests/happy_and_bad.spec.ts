@@ -21,7 +21,7 @@ test("upload a resume, pick a role and read an evidence-backed result", async ({
 
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: "Junior Backend Engineer" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Coverage 85 percent" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Coverage 85 percent", exact: true })).toBeVisible();
   await expect(page.getByText("A missing keyword does not prove a missing skill.")).toBeVisible();
   await expect(page.getByText("A present keyword does not prove proficiency.")).toBeVisible();
 
@@ -128,11 +128,13 @@ test("analyse against a pasted job description", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: "Pasted job description" })).toBeVisible();
-  // Python, SQL and Docker are in the resume; Kubernetes is not (it is negated there); Java is
-  // negated in the posting, so it is not a requirement at all.
-  await expect(page.getByRole("img", { name: "Coverage 75 percent" })).toBeVisible();
-  const missing = page.getByRole("region", { name: /^Potentially missing/ });
-  await expect(missing.getByRole("heading", { name: "Kubernetes" })).toBeVisible();
+  // Python, SQL and Docker are in the resume; Java is negated in the posting, so it is not a
+  // requirement at all. Kubernetes has no keyword (its only mention is negated), so it is never
+  // "matched"; the AI may still mark it uncertain because of the deployment sentence.
+  await expect(page.getByRole("img", { name: "Coverage 75 percent", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kubernetes" })).toBeVisible();
+  const matched = page.getByRole("region", { name: /^Matched/ });
+  await expect(matched.getByRole("heading", { name: "Kubernetes" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Java" })).toHaveCount(0);
 });
 
@@ -152,7 +154,7 @@ test("a result opens from its link in a fresh browser, and deleting it removes i
   const other = await fresh.newPage();
   await other.goto(resultUrl);
   await expect(other.getByRole("heading", { level: 1, name: "Junior Backend Engineer" })).toBeVisible();
-  await expect(other.getByRole("img", { name: "Coverage 85 percent" })).toBeVisible();
+  await expect(other.getByRole("img", { name: "Coverage 85 percent", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Delete this result" }).click();
   await expect(page.getByText(/cannot be undone/)).toBeVisible();

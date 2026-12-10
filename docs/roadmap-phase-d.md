@@ -17,7 +17,7 @@ design detail to pick each item up, and the decisions that need the team.
 | Accounts and history | `ENABLE_AUTH=true` | Off by default. See the threat model for what accounts do and do not give you. |
 
 The design of each of these, and the tests that pin them, are in
-[`docs/superpowers/plans/2026-11-23-skillbridge-phase-d.md`](superpowers/plans/2026-11-23-skillbridge-phase-d.md).
+[`docs/superpowers/plans/2026-11-23-nexuslabs-phase-d.md`](superpowers/plans/2026-11-23-nexuslabs-phase-d.md).
 
 ## Decisions that need the team
 
@@ -25,9 +25,9 @@ The design of each of these, and the tests that pin them, are in
    (some critical) fixed only in 15.5.x and 16.x. Upgrading is small for this app but is a change
    to the specified stack (`params` becomes a Promise, React 19). Recommended before any
    deployment beyond localhost. See `docs/threat_model.md`.
-2. **The hybrid image has never been built.** `docker compose up --build` has now been run end to
-   end (PostgreSQL 16, migration, seed, analysis, accounts). The `SEMANTIC=true` variant, which
-   bakes about a GB of CPU-only PyTorch into the API image, still has not been built.
+2. **The API image with the model has never been built.** `docker compose up --build` was run end
+   to end (PostgreSQL 16, migration, seed, analysis, accounts) while the model was still left out.
+   The image now always includes about a GB of CPU-only PyTorch and has not been built since.
 3. **Independent labels.** The evaluation is "preliminary" until two people label cases
    independently and Cohen's kappa is recorded in `data/eval/labels.json`
    (`annotators`, `cohens_kappa`); the warning then disappears by itself. Real, consented resumes

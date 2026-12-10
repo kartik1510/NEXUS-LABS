@@ -1,7 +1,7 @@
 """The semantic tier as the service uses it: warm-up, in-memory skill vectors, failure state.
 
-Imports numpy through ``app.ml.semantic``, so ``create_app`` imports this module lazily and
-only in hybrid mode; keyword-mode deployments never need the semantic dependencies.
+Every analysis runs it. ``create_app`` imports this module lazily, so that starting the app with
+its own tier (tests, the OpenAPI export) never loads the model libraries.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from app.ml.semantic import (
     skill_vectors,
 )
 
-logger = logging.getLogger("skillbridge.semantic")
+logger = logging.getLogger("nexuslabs.semantic")
 
 
 class SemanticTier:
@@ -55,12 +55,16 @@ class SemanticTier:
         with self._lock:
             if self._vectors is None:
                 try:
-                    self._vectors = skill_vectors(
+                    vectors = skill_vectors(
                         self._skills, self._encoder, self._cache_dir, self._model_name
                     )
+                    # Vectors cached on disk need no model, so use it once here. Otherwise the
+                    # first upload waits for it to load, and /ready says ready before it is.
+                    self._encoder.encode(["warm-up"])
                 except ModelUnavailable:
                     self._status = "failed"
                     raise
+                self._vectors = vectors
             self._status = "ready"
 
     def find(self, text: str, missing_skill_ids: Sequence[str]) -> Mapping[str, Evidence]:

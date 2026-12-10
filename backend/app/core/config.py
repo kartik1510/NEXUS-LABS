@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,9 +19,8 @@ class Settings(BaseSettings):
         env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore"
     )
 
-    database_url: str = "sqlite:///./skillbridge.db"
+    database_url: str = "sqlite:///./nexuslabs.db"
     data_dir: Path = _DEFAULT_DATA_DIR
-    matcher_mode: Literal["keyword", "hybrid"] = "keyword"
     resume_ttl_hours: int = Field(default=24, gt=0)
     semantic_threshold: float = Field(default=0.72, ge=0.0, le=1.0)
     embedding_model: str = "BAAI/bge-small-en-v1.5"

@@ -223,8 +223,8 @@ class AnalysisService:
         matcher: SkillMatcher,
         session_factory: sessionmaker[Session],
         settings: Settings,
+        semantic: SemanticMatcher,
         now: Callable[[], datetime] = utcnow,
-        semantic: SemanticMatcher | None = None,
         auth: AuthService | None = None,
         parser: Callable[[bytes], ParsedResume] = parse_resume,
     ) -> None:
@@ -282,22 +282,22 @@ class AnalysisService:
 
         text = _analysable_text(parsed.text)
         hits = self._matcher.extract(text)
-        results = classify(job, hits)
-        if self._semantic is not None:
-            missing = [r.skill_id for r in results if r.status is Status.POTENTIALLY_MISSING]
-            try:
-                uncertain = self._semantic.find(text, missing)
-            except ModelUnavailable:
-                raise AppError("model_unavailable") from None  # never a silent keyword-only answer
-            results = classify(job, hits, uncertain)
+        missing = [
+            r.skill_id for r in classify(job, hits) if r.status is Status.POTENTIALLY_MISSING
+        ]
+        try:
+            uncertain = self._semantic.find(text, missing)
+        except ModelUnavailable:
+            raise AppError("model_unavailable") from None  # never a silent keyword-only answer
+        results = classify(job, hits, uncertain)
         results.sort(key=lambda r: (-r.weight, r.skill_id))
         created_at = self._now()
         record = AnalysisRecord(
             id=uuid4(),
             job_id=job.id,
             score=keyword_score(results),
-            potential_score=potential_score(results) if self._semantic is not None else None,
-            matcher_mode="hybrid" if self._semantic is not None else "keyword",
+            potential_score=potential_score(results),
+            matcher_mode="hybrid",
             parser_version=PARSER_VERSION,
             taxonomy_version=self._catalog.taxonomy_version,
             created_at=created_at,

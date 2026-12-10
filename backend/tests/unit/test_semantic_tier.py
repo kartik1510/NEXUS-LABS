@@ -63,3 +63,24 @@ def test_a_failed_load_is_reported_and_retried_on_the_next_use(tmp_path: Path) -
     encoder.fail = False
     assert tier.find("Text.", ["docker"])  # recovered without a restart
     assert tier.status == "ready"
+
+
+def test_warming_loads_the_model_even_when_the_skill_vectors_are_already_cached(
+    tmp_path: Path,
+) -> None:
+    SemanticTier(CountingEncoder(), SKILLS, tmp_path, "m", 0.5).warm()  # writes the cache
+    restarted = CountingEncoder()
+
+    SemanticTier(restarted, SKILLS, tmp_path, "m", 0.5).warm()
+
+    assert restarted.calls == 1  # otherwise the first upload waits for the model to load
+
+
+def test_a_model_that_cannot_load_is_not_ready_even_with_cached_vectors(tmp_path: Path) -> None:
+    SemanticTier(CountingEncoder(), SKILLS, tmp_path, "m", 0.5).warm()
+    tier = SemanticTier(CountingEncoder(fail=True), SKILLS, tmp_path, "m", 0.5)
+
+    with pytest.raises(ModelUnavailable):
+        tier.warm()
+
+    assert tier.status == "failed"

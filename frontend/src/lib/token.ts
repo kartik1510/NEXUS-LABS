@@ -5,7 +5,7 @@
  * without importing each other.
  */
 
-const TOKEN_KEY = "skillbridge:token";
+const TOKEN_KEY = "nexuslabs:token";
 
 export function getToken(): string | null {
   try {

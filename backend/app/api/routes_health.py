@@ -47,7 +47,7 @@ def _data_ok(request: Request) -> bool:
 def ready(request: Request) -> JSONResponse:
     checks = {"db": _database_ok(request), "data": _data_ok(request)}
     semantic = request.app.state.semantic
-    if semantic is not None:  # only in hybrid mode
+    if semantic is not None:  # absent only when the curated data failed to load
         checks["model"] = semantic.status == "ready"
     ok = all(checks.values())
     return JSONResponse(

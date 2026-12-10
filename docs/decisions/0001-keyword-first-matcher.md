@@ -12,3 +12,6 @@
 The semantic tier can be evaluated against the baseline on the same fixtures, and if it does not
 help, the report says so. If the model cannot load, the API returns `503 model_unavailable`
 instead of silently returning keyword-only results.
+
+**Update (2026-12-10).** The semantic tier is no longer behind `MATCHER_MODE`: every analysis runs
+it, and its packages are ordinary dependencies. The headline coverage is still keyword-only.

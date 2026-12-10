@@ -153,7 +153,7 @@ def download_pdf(analysis_id: str, service: ServiceDep, user: UserDep) -> Respon
         content=build_pdf(analysis),
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="skillbridge-{analysis.id}.pdf"',
+            "Content-Disposition": f'attachment; filename="nexuslabs-{analysis.id}.pdf"',
             # Set here, not by the router dependency: a route that returns a Response of its own
             # discards the injected one, so the dependency's header would be lost.
             "Cache-Control": "no-store",

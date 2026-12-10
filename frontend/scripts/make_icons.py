@@ -1,4 +1,4 @@
-"""Draw the SkillBridge app icons (a suspension bridge). Run from the repo root:
+"""Draw the NEXUS LABS app icons (a suspension bridge). Run from the repo root:
 
     cd backend && uv run python ../frontend/scripts/make_icons.py
 

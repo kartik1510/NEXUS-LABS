@@ -1,6 +1,6 @@
 # Threat model
 
-SkillBridge handles resumes, which contain personal data. This document says what is protected,
+NEXUS LABS handles resumes, which contain personal data. This document says what is protected,
 what could go wrong, what already stops it, and what must happen before the app is reachable by
 anyone other than the person running it.
 
@@ -121,7 +121,7 @@ sign-in and were not run.
 * The containers were built and run end to end against PostgreSQL 16 (an analysis, a what-if, a
   role ranking, a PDF download and the account flow), but only on this development machine: the
   hardening in the compose file has not been reviewed by anyone else.
-* The semantic model (Phase C) is downloaded from Hugging Face the first time it is needed.
+* The semantic model is downloaded from Hugging Face once, by `make install` or the image build.
 * Scanned PDFs still answer `no_text_layer`: there is no OCR.
 
 ## Pre-exposure checklist

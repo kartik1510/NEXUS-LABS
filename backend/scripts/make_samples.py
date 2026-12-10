@@ -278,7 +278,7 @@ def write_pdf(resume: Resume, path: Path) -> None:
         topMargin=16 * mm,
         bottomMargin=16 * mm,
         title=f"{resume.name} (synthetic sample resume)",
-        author="SkillBridge AI samples",
+        author="NEXUS LABS samples",
     ).build(story)
 
 

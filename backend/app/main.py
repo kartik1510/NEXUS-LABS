@@ -42,7 +42,7 @@ API_PREFIX = "/api/v1"
 # The 10 MB file limit plus room for multipart framing and the small form fields.
 MAX_REQUEST_BYTES = MAX_BYTES + 1024 * 1024
 
-logger = logging.getLogger("skillbridge.app")
+logger = logging.getLogger("nexuslabs.app")
 
 
 def _error_response(error: AppError) -> JSONResponse:
@@ -80,16 +80,17 @@ def _warm_in_background(tier: SemanticMatcher) -> None:
 
 def _semantic_tier(
     settings: Settings, catalog: Catalog, override: SemanticMatcher | None
-) -> SemanticMatcher | None:
-    """The tier for hybrid mode (None for keyword mode, whatever was passed in)."""
-    if settings.matcher_mode != "hybrid":
-        return None
+) -> SemanticMatcher:
+    """The semantic tier every analysis runs. ``override`` is for tests and scripts."""
     if override is not None:
         return override
     try:
         from app.services.semantic_tier import build_semantic_tier
-    except ImportError:  # the optional semantic dependencies are not installed
-        logger.error("hybrid mode needs the semantic extra; analyses will return model_unavailable")
+    except ImportError:  # a broken install: fail each analysis rather than skip the tier
+        logger.error(
+            "the semantic packages are missing (run `uv sync`); analyses will return "
+            "model_unavailable"
+        )
         return UnavailableTier()
     tier = build_semantic_tier(catalog, settings)
     threading.Thread(target=_warm_in_background, args=(tier,), daemon=True).start()
@@ -108,7 +109,7 @@ def create_app(
     configure_logging(settings.log_level)
 
     app = FastAPI(
-        title="SkillBridge AI",
+        title="NEXUS LABS",
         version="0.1.0",
         description="Explainable resume-to-role skill-gap analysis.",
         openapi_url=f"{API_PREFIX}/openapi.json",
@@ -149,12 +150,12 @@ def create_app(
             SkillMatcher(catalog.skills.values()),
             session_factory,
             settings,
-            now,
             tier,
-            auth,
+            now=now,
+            auth=auth,
             # Uploaded files are untrusted: parse them in a worker with a memory limit and a
             # deadline (see app/parsing/sandbox.py). The worker starts when the first file needs it.
-            parser
+            parser=parser
             or shared_sandbox(
                 settings.parser_memory_limit_mb, settings.parser_timeout_seconds
             ).parse,

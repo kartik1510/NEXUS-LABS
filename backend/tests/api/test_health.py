@@ -22,7 +22,10 @@ def test_ready_reports_db_and_data(client: TestClient) -> None:
     response = client.get(f"{API}/ready")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ready", "checks": {"db": True, "data": True}}
+    assert response.json() == {
+        "status": "ready",
+        "checks": {"db": True, "data": True, "model": True},
+    }
 
 
 def test_not_ready_when_the_data_directory_is_empty(tmp_path: Path) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -132,17 +133,25 @@ def test_required_docs_exist_and_the_threat_model_has_a_pre_exposure_checklist()
     assert "Next.js" in threat_model  # the known-advisories note
 
 
-def test_the_api_image_can_optionally_bake_in_the_semantic_model(compose: dict[str, Any]) -> None:
+def test_the_api_image_always_includes_the_semantic_model(compose: dict[str, Any]) -> None:
     dockerfile = (ROOT / "backend/Dockerfile").read_text(encoding="utf-8")
-    args = compose["services"]["api"]["build"]["args"]
+    api = compose["services"]["api"]
 
-    assert "ARG SEMANTIC=false" in dockerfile
-    assert "--extra semantic" in dockerfile
-    assert "scripts.download_model" in dockerfile
+    assert "ARG SEMANTIC" not in dockerfile
+    assert "SEMANTIC" not in api["build"].get("args", {})
+    assert "MATCHER_MODE" not in api["environment"]
+    assert "RUN python -m scripts.download_model" in dockerfile
     # The model is downloaded as the unprivileged runtime user, after USER, so its cache is theirs.
-    assert dockerfile.index("USER skillbridge") < dockerfile.index("scripts.download_model")
-    assert args["SEMANTIC"] == "${SEMANTIC:-false}"
-    assert compose["services"]["api"]["environment"]["HF_HUB_OFFLINE"] == "${HF_HUB_OFFLINE:-0}"
+    assert dockerfile.index("USER nexuslabs") < dockerfile.index("scripts.download_model")
+    assert api["environment"]["HF_HUB_OFFLINE"] == "${HF_HUB_OFFLINE:-1}"
+
+
+def test_the_semantic_packages_are_installed_with_the_app_not_as_an_extra() -> None:
+    project = tomllib.loads((ROOT / "backend/pyproject.toml").read_text(encoding="utf-8"))
+    required = {re.split(r"[<>=\[]", d)[0] for d in project["project"]["dependencies"]}
+
+    assert {"sentence-transformers", "torch", "numpy"} <= required
+    assert "semantic" not in project["project"].get("optional-dependencies", {})
 
 
 def test_every_ci_action_is_pinned_to_a_full_commit_sha() -> None:

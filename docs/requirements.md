@@ -1,6 +1,6 @@
 # Requirements
 
-Source: `docs/skillbridge-implementation-plan.pdf` (SkillBridge AI, Full Implementation Plan).
+Source: `docs/nexuslabs-implementation-plan.pdf` (NEXUS LABS, Full Implementation Plan).
 
 ## Goal
 

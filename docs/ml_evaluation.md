@@ -8,9 +8,9 @@ same data. Do not quote any of it as accuracy. The label file records this (`ann
 
 ## What was compared
 
-* **Keyword tier (default).** A skill is `matched` when its name or an alias appears in the resume
+* **Keyword tier (the baseline).** A skill is `matched` when its name or an alias appears in the resume
   and is not negated. Fully explainable, runs offline.
-* **Hybrid tier (`MATCHER_MODE=hybrid`).** The keyword tier plus an embedding search with
+* **Hybrid tier (what the app runs).** The keyword tier plus an embedding search with
   `BAAI/bge-small-en-v1.5`. Every required skill the keyword tier did not find is compared with
   every resume sentence; the best sentence at or above a threshold makes the skill `uncertain`,
   with that sentence and its similarity as evidence. The headline coverage score never changes;
@@ -134,7 +134,7 @@ cached on disk under `data/cache/`.
 
 ```bash
 cd backend
-uv sync --extra semantic
+uv sync
 uv run python -m scripts.download_model          # fetches BAAI/bge-small-en-v1.5 (about 130 MB)
 uv run python -m scripts.compare_tiers --dev-only   # sweep only; never scores the test split
 uv run python -m scripts.compare_tiers              # sweep, choose, score the test split, latency

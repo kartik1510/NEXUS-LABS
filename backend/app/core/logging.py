@@ -19,7 +19,7 @@ REDACTED = "[redacted]"
 SENSITIVE_KEYS = frozenset({"resume", "payload"})
 MAX_LOG_MESSAGE_CHARS = 2000
 _MAX_DEPTH = 6
-_HANDLER_NAME = "skillbridge-safe-handler"
+_HANDLER_NAME = "nexuslabs-safe-handler"
 # Libraries that see the resume. pdfminer logs raw content-stream text at DEBUG, so they are
 # pinned to WARNING whatever level the application runs at.
 _PARSER_LOGGERS = ("pdfminer", "pdfplumber", "docx", "PIL", "multipart", "python_multipart")

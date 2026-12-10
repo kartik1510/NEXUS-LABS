@@ -71,30 +71,23 @@ def test_app_error_rejects_unknown_codes() -> None:
 def test_settings_defaults() -> None:
     settings = Settings(_env_file=None)
 
-    assert settings.matcher_mode == "keyword"
     assert settings.resume_ttl_hours == 24
     assert settings.embedding_model == "BAAI/bge-small-en-v1.5"
     assert (settings.data_dir / "skills.json").is_file()
 
 
 def test_settings_read_the_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("MATCHER_MODE", "hybrid")
     monkeypatch.setenv("RESUME_TTL_HOURS", "6")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
 
     settings = Settings(_env_file=None)
 
-    assert (settings.matcher_mode, settings.resume_ttl_hours, settings.data_dir) == (
-        "hybrid",
-        6,
-        tmp_path,
-    )
+    assert (settings.resume_ttl_hours, settings.data_dir) == (6, tmp_path)
 
 
 @pytest.mark.parametrize(
     ("name", "value"),
     [
-        ("MATCHER_MODE", "magic"),
         ("RESUME_TTL_HOURS", "0"),
         ("SEMANTIC_THRESHOLD", "1.5"),
         ("SEMANTIC_THRESHOLD", "-0.1"),

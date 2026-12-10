@@ -330,13 +330,29 @@ def _latency(data_dir: Path, threshold: float) -> dict[str, Any]:
     """Median and p95 of one full analysis (parse, match, store), without and with the model."""
     from app.core.config import Settings
     from app.main import create_app
+    from app.ml.classifier import Evidence
     from app.services.semantic_tier import build_semantic_tier
     from tests.files import make_pdf
 
     pdf = make_pdf(
         ["Skills: Python, SQL, Git, REST APIs, Docker.\nBuilt services and wrote unit tests.\n" * 3]
     )
-    keyword_app = create_app(Settings(_env_file=None, database_url="sqlite://", data_dir=data_dir))
+
+    class NoSemanticMatches:
+        """Finds nothing, which leaves the keyword matching on its own."""
+
+        status = "ready"
+
+        def warm(self) -> None:
+            pass
+
+        def find(self, text: str, missing_skill_ids: Sequence[str]) -> Mapping[str, Evidence]:
+            return {}
+
+    keyword_app = create_app(
+        Settings(_env_file=None, database_url="sqlite://", data_dir=data_dir),
+        semantic=NoSemanticMatches(),
+    )
     keyword = measure_latency(
         lambda: keyword_app.state.service.analyze(pdf, "junior-backend-engineer")
     )
@@ -344,7 +360,6 @@ def _latency(data_dir: Path, threshold: float) -> dict[str, Any]:
         _env_file=None,
         database_url="sqlite://",
         data_dir=data_dir,
-        matcher_mode="hybrid",
         semantic_threshold=threshold,
     )
     tier = build_semantic_tier(load_catalog(data_dir), settings)

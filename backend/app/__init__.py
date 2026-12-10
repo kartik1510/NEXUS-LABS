@@ -1,1 +1,1 @@
-"""SkillBridge AI backend."""
+"""NEXUS LABS backend."""

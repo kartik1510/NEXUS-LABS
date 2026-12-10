@@ -6,9 +6,10 @@ export function LimitationsNote() {
         What this cannot tell you
       </h2>
       <p className="m-0 mt-3 max-w-prose">
-        SkillBridge reads keywords, not meaning. It can miss a skill you describe in other words, and it can count a
-        keyword that sits in a hobby line. A present keyword does not show how well you know a skill, so the score does not
-        measure proficiency, and it says nothing about hiring decisions.
+        The score counts keywords. An AI model also looks for skills you describe in other words and marks them
+        uncertain, but that is an estimate and it can still miss some. The score can also count a keyword that sits in a
+        hobby line. A present keyword does not show how well you know a skill, so the score does not measure proficiency,
+        and it says nothing about hiring decisions.
       </p>
     </aside>
   );

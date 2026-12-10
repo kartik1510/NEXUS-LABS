@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 
 export const isAnalysisId = (id: string): boolean => UUID.test(id);
 
-export const analysisStorageKey = (id: string): string => `skillbridge:analysis:${id}`;
+export const analysisStorageKey = (id: string): string => `nexuslabs:analysis:${id}`;
 
 export function saveAnalysis(analysis: AnalysisCreated): void {
   try {

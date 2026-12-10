@@ -1,7 +1,7 @@
 [project]
-name = "skillbridge-backend"
+name = "nexuslabs-backend"
 version = "0.1.0"
-description = "SkillBridge AI backend: explainable resume-to-role skill-gap analysis"
+description = "NEXUS LABS backend: explainable resume-to-role skill-gap analysis"
 requires-python = ">=3.11,<3.13"
 dependencies = [
   "fastapi>=0.115",
@@ -15,10 +15,7 @@ dependencies = [
   "python-docx>=1.1",
   "python-multipart>=0.0.9",
   "reportlab>=4.2",
-]
-
-[project.optional-dependencies]
-semantic = [
+  # The semantic tier: every analysis runs the embedding model.
   "sentence-transformers>=3.0",
   "numpy>=1.26",
   "torch>=2.2",
@@ -35,7 +32,6 @@ dev = [
   "pip-audit>=2.7",
   "pyyaml>=6",
   "types-pyyaml",
-  "numpy>=1.26",
 ]
 
 [tool.uv]

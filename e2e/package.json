@@ -1,5 +1,5 @@
 {
-  "name": "skillbridge-e2e",
+  "name": "nexuslabs-e2e",
   "private": true,
   "scripts": {
     "test": "playwright test"

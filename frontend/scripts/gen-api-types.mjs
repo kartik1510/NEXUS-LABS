@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const backend = join(root, "..", "backend");
 const check = process.argv.includes("--check");
 
-const targetDir = check ? mkdtempSync(join(tmpdir(), "skillbridge-api-")) : root;
+const targetDir = check ? mkdtempSync(join(tmpdir(), "nexuslabs-api-")) : root;
 const specPath = join(targetDir, "openapi.json");
 const typesPath = check ? join(targetDir, "api-types.ts") : join(root, "src", "lib", "api-types.ts");
 

@@ -16,10 +16,12 @@ from typing import Any
 
 from app.core.config import Settings
 from app.main import create_app
+from app.services.analysis_service import UnavailableTier
 
 
 def build_openapi() -> dict[str, Any]:
-    app = create_app(Settings(_env_file=None, database_url="sqlite://"))
+    # A placeholder tier: writing the schema analyses nothing, so the model is never loaded.
+    app = create_app(Settings(_env_file=None, database_url="sqlite://"), semantic=UnavailableTier())
     return app.openapi()
 
 

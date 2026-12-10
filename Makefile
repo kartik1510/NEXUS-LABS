@@ -5,7 +5,7 @@ WEB_PORT ?= 3000
 API_PORT ?= 8000
 
 help:
-	@echo "make install   install backend (uv) and frontend (npm) dependencies"
+	@echo "make install   install backend (uv) and frontend (npm) dependencies and the AI model"
 	@echo "make test      backend tests (pytest, with coverage)"
 	@echo "make lint      ruff, ruff format --check, mypy --strict"
 	@echo "make eval      regression + metrics over data/eval fixtures"
@@ -15,7 +15,7 @@ help:
 	@echo "make check     lint + test + eval + frontend checks"
 
 install:
-	cd $(BACKEND) && uv sync
+	cd $(BACKEND) && uv sync && uv run python -m scripts.download_model
 	cd frontend && npm ci
 
 test:

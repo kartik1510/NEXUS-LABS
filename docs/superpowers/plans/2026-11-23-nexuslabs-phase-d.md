@@ -1,6 +1,6 @@
-# SkillBridge AI — Phase D plan (buildable items)
+# NEXUS LABS — Phase D plan (buildable items)
 
-> Continuation of [`2026-11-23-skillbridge-ai.md`](2026-11-23-skillbridge-ai.md). Phases A, B
+> Continuation of [`2026-11-23-nexuslabs.md`](2026-11-23-nexuslabs.md). Phases A, B
 > (core) and C are built and verified; Task 16 (the five Phase B extras) and the buildable parts
 > of Phase D are the remaining work. Items that need people (a usability study with 6–8 peers,
 > slides, a recorded demo, faculty deadlines) are **not** in this plan and stay in

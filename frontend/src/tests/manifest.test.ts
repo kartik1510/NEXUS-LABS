@@ -14,7 +14,7 @@ function pngSize(file: string): [number, number] {
 
 describe("web app manifest (makes the site installable)", () => {
   it("declares a standalone app with a name, start URL and colours", () => {
-    expect(manifest.name).toBe("SkillBridge AI");
+    expect(manifest.name).toBe("NEXUS LABS");
     expect(manifest.short_name.length).toBeLessThanOrEqual(12);
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("standalone");

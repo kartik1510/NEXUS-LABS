@@ -1,4 +1,4 @@
-"""Hybrid mode: uncertain skills, the separate potential score, and the 503 when the model fails.
+"""The semantic tier: uncertain skills, the separate potential score, and the 503 when it fails.
 
 A planted encoder stands in for the model, so these tests are exact and need no download.
 """
@@ -73,7 +73,6 @@ def hybrid_settings(data_dir: Path, tmp_path: Path, threshold: float = 0.75) -> 
         _env_file=None,
         database_url="sqlite://",
         data_dir=data_dir,
-        matcher_mode="hybrid",
         semantic_threshold=threshold,
     )
 
@@ -113,17 +112,17 @@ def test_hybrid_adds_uncertain_skills_with_semantic_evidence_and_a_potential_sco
     assert body["potential_score"] == pytest.approx(body["score"] + 4.0)
 
 
-def test_the_headline_keyword_score_is_the_same_in_both_modes(
+def test_uncertain_skills_never_change_the_headline_score(
     hybrid: tuple[TestClient, FastAPI, PlantedEncoder], client: TestClient
 ) -> None:
     hybrid_client, _, _ = hybrid
 
-    keyword = post_analysis(client, make_pdf([RESUME])).json()
+    nothing_found = post_analysis(client, make_pdf([RESUME])).json()
     mixed = post_analysis(hybrid_client, make_pdf([RESUME])).json()
 
-    assert mixed["score"] == pytest.approx(keyword["score"])
-    assert keyword["potential_score"] is None and keyword["matcher_mode"] == "keyword"
-    assert mixed["potential_score"] >= mixed["score"]
+    assert mixed["score"] == pytest.approx(nothing_found["score"])
+    assert nothing_found["potential_score"] == pytest.approx(nothing_found["score"])
+    assert mixed["potential_score"] > mixed["score"]
 
 
 def test_a_keyword_match_is_never_replaced_by_a_semantic_guess(
@@ -172,30 +171,34 @@ def test_a_failing_model_is_a_503_and_never_a_silent_keyword_result(
         assert db.scalar(select(func.count()).select_from(AnalysisRow)) == 0
 
 
-def test_keyword_mode_never_touches_the_encoder(
-    data_dir: Path, catalog: Catalog, tmp_path: Path
+def test_semantic_analysis_always_runs_even_when_keyword_mode_is_asked_for(
+    data_dir: Path, catalog: Catalog, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    encoder = PlantedEncoder(catalog, {})
-    settings = Settings(_env_file=None, database_url="sqlite://", data_dir=data_dir)  # keyword
+    monkeypatch.setenv("MATCHER_MODE", "keyword")  # left over in an old .env file
+    encoder = PlantedEncoder(catalog, {PACKAGING: ("docker", 0.9)})
+    settings = Settings(
+        _env_file=None, database_url="sqlite://", data_dir=data_dir, semantic_threshold=0.75
+    )
     app = create_app(settings, semantic=make_tier(catalog, encoder, tmp_path))
 
     with TestClient(app, raise_server_exceptions=False) as client:
         body = post_analysis(client, make_pdf([RESUME])).json()
 
-    assert body["matcher_mode"] == "keyword" and body["potential_score"] is None
-    assert encoder.calls == 0
+    docker = next(s for s in body["skills"] if s["skill_id"] == "docker")
+    assert docker["status"] == "uncertain"
+    assert body["matcher_mode"] == "hybrid"
+    assert body["potential_score"] > body["score"]
 
 
-def test_ready_reports_the_model_only_in_hybrid_mode(
-    hybrid: tuple[TestClient, FastAPI, PlantedEncoder], client: TestClient
+def test_ready_always_reports_the_model(
+    hybrid: tuple[TestClient, FastAPI, PlantedEncoder],
 ) -> None:
-    hybrid_client, _, _ = hybrid
+    client, _, _ = hybrid
 
-    assert hybrid_client.get(f"{API}/ready").json() == {
+    assert client.get(f"{API}/ready").json() == {
         "status": "ready",
         "checks": {"db": True, "data": True, "model": True},
     }
-    assert "model" not in client.get(f"{API}/ready").json()["checks"]
 
 
 def test_ready_is_503_while_the_model_has_not_loaded(
@@ -219,7 +222,7 @@ def test_ready_is_503_while_the_model_has_not_loaded(
     assert after_failure.json()["checks"]["model"] is False
 
 
-def test_hybrid_without_the_semantic_dependencies_is_model_unavailable(
+def test_without_the_semantic_dependencies_every_analysis_is_model_unavailable(
     data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import builtins
@@ -232,9 +235,7 @@ def test_hybrid_without_the_semantic_dependencies_is_model_unavailable(
         return real_import(name, *args, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(builtins, "__import__", refuse)
-    settings = Settings(
-        _env_file=None, database_url="sqlite://", data_dir=data_dir, matcher_mode="hybrid"
-    )
+    settings = Settings(_env_file=None, database_url="sqlite://", data_dir=data_dir)
     app = create_app(settings)
     monkeypatch.undo()
 

@@ -93,6 +93,9 @@ jobs:
             e2e/package-lock.json
       - run: uv sync --frozen
         working-directory: backend
+      - name: Download the embedding model
+        working-directory: backend
+        run: uv run python -m scripts.download_model
       - run: npm ci
         working-directory: frontend
       - run: npm ci

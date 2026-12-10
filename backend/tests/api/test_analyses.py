@@ -31,8 +31,8 @@ def test_pdf_happy_path(client: TestClient, app: FastAPI) -> None:
     assert body["job_id"] == "junior-backend-engineer"
     assert body["job_title"] == "Junior Backend Engineer"
     assert body["score"] == pytest.approx(BACKEND_RESUME_SCORE)
-    assert body["potential_score"] is None
-    assert body["matcher_mode"] == "keyword"
+    assert body["potential_score"] == pytest.approx(BACKEND_RESUME_SCORE)  # nothing uncertain
+    assert body["matcher_mode"] == "hybrid"
     assert body["parser_version"] == "1"
     assert body["taxonomy_version"] == app.state.catalog.taxonomy_version
     UUID(body["id"])

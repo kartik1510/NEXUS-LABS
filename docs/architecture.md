@@ -1,6 +1,6 @@
 # Architecture
 
-SkillBridge is a local-first, explainable resume-to-role skill-gap tool. Every number on screen
+NEXUS LABS is a local-first, explainable resume-to-role skill-gap tool. Every number on screen
 traces to a function in `backend/app/ml` and to a sentence in the resume.
 
 ```
@@ -14,7 +14,7 @@ FastAPI service  /api/v1
    |     1 parse_resume   PDF/DOCX bytes to text, with upload guards
    |     2 extract_skills normalise, longest-match aliases, negation cues
    |     3 score+classify weighted coverage, three statuses per skill
-   |     4 semantic tier  (Phase C, MATCHER_MODE=hybrid)
+   |     4 semantic tier  (embedding model, every analysis)
    |     5 recommend      top 5 resources by gap weight covered
    |
    +-- derived from the same evidence (Phase B extras and D)
@@ -85,16 +85,16 @@ by anyone who has its id, exactly as before. With it true:
   route, so no route can forget it; somebody else's result answers `not_found`, not `forbidden`,
   so ids cannot be probed.
 
-## Semantic tier (hybrid mode)
+## Semantic tier
 
-`MATCHER_MODE=hybrid` adds stage 4. `app/ml/semantic.py` splits the resume into sentences and
+Stage 4 runs on every analysis. `app/ml/semantic.py` splits the resume into sentences and
 bullets of at most 64 words, embeds them with `BAAI/bge-small-en-v1.5`, and for every required skill
 the keyword tier missed takes the closest sentence; at or above `SEMANTIC_THRESHOLD` (0.72, chosen
 on the dev split) the skill becomes `uncertain` with that sentence and its similarity as evidence.
 Sentences containing a negation cue are never used. Skill vectors are cached per model in
 `data/cache/`. `app/services/semantic_tier.py` loads the model in the background at startup and
 reports it on `/ready`; if it cannot load, analyses return `503 model_unavailable`. The semantic
-packages are an optional install (`uv sync --extra semantic`); keyword mode never imports them.
+packages are ordinary dependencies, and `make install` downloads the model.
 
 ## Key decisions
 
@@ -102,7 +102,7 @@ packages are an optional install (`uv sync --extra semantic`); keyword mode neve
   except for taxonomy entries marked `case_sensitive` (words such as `Express` or `Flask`). A hit
   stores the sentence it came from, hard-capped at 240 characters, and the match offsets *within
   that snippet*, so the UI can highlight without ever receiving the resume.
-* **Honest statuses.** `matched`, `uncertain` (hybrid mode only) and `potentially_missing`. The UI
+* **Honest statuses.** `matched`, `uncertain` (from the semantic tier) and `potentially_missing`. The UI
   states on every result that a missing keyword does not prove a missing skill and a present one
   does not prove proficiency.
 * **One contract.** The frontend's TypeScript types are generated from the backend's OpenAPI
@@ -114,8 +114,8 @@ packages are an optional install (`uv sync --extra semantic`); keyword mode neve
 * **Untrusted files are parsed in a worker process.** `parse_resume` is a pure function, but the
   API calls it through `ParserSandbox` (`app/parsing/sandbox.py`): one `spawn`ed worker with an
   address-space limit and a deadline, killed and replaced when a file misbehaves, answering in
-  JSON. Files are parsed one at a time. The worker starts with the first upload, so keyword-only
-  startup and the tests that never upload stay as fast as before.
+  JSON. Files are parsed one at a time. The worker starts with the first upload, so
+  start-up and the tests that never upload stay as fast as before.
 * **The PDF carries nothing more than the API does.** `build_pdf` is a pure function over the
   response model, so the document cannot contain anything the result did not already hold: no
   file name, no raw resume text, no user id.

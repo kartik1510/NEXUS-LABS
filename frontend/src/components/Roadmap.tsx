@@ -9,7 +9,7 @@ export function Roadmap({ steps }: { steps: RoadmapStep[] }) {
   if (steps.length === 0) {
     return (
       <p className="m-0">
-        Nothing to learn for this role: every skill it asks for has a keyword in your resume.
+        Nothing to learn for this role: every skill it asks for has a keyword or a close sentence in your resume.
       </p>
     );
   }
